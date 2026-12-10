@@ -19,7 +19,7 @@ QWER 일정을 직접 검색하고 Swift 모델에 옮기는 작업을 줄인다
 
 - 기존 Firestore와 GitHub Actions를 이용하고, 관리자 웹은 정적 배포를 우선 검토한다. 결제 연결이나 별도 유료 서버 없이 인증·규칙으로 구현할 수 있는지 먼저 검증한다.
 - Firecrawl 기본 Markdown 수집은 페이지당 1크레딧으로 정상 예약 기준 월 28~31크레딧이 예상된다. 수동 실행은 별도이며 무료 정책을 운영 전 확인한다. `FIRECRAWL_API_KEY`는 GitHub 저장소 시크릿으로 관리한다.
-- 관리자 로그인에는 Firebase Authentication을 사용하고, 등록된 운영자 UID를 Security Rules에서 확인한다. 웹 주소를 알아도 비인가 사용자는 후보 조회·편집이나 공용 일정 발행을 할 수 없어야 한다.
+- 운영 관리자 웹은 Firebase Authentication의 Google 로그인을 사용하고, 등록된 운영자 UID를 Security Rules에서 확인한다. Google 로그인 성공만으로는 후보 조회·편집이나 공용 일정 발행 권한이 생기지 않는다.
 - 수집 작업에는 후보 생성·갱신 권한만 부여한다. Firestore 클라이언트 쓰기는 규칙으로 제한하고, Admin SDK나 IAM 자격 증명은 Security Rules 적용을 받지 않으므로 수집용으로 공용 일정까지 쓸 수 있는 자격 증명을 배포하지 않는다. 수집 인증은 제한된 요청 주체를 별도로 마련하고 테스트로 확인한 뒤 연결한다.
 - 기존 앱의 공용 일정 조회를 유지할 수 있는지 배포된 규칙을 확인한다. 현재 운영 규칙과 요금제는 연결 전에 확인한다. Firestore 쓰기 권한 변경은 기존 관리자 작업에도 영향을 줄 수 있으므로 사용 중인 등록 경로도 확인한다.
 
@@ -66,8 +66,8 @@ npx --yes firebase-tools emulators:exec --only auth,firestore --project demo-roc
 2. Firebase Authentication에 수집 전용 이메일 계정을 만들고 해당 UID의 `scheduleRoles/{uid}`에 `role: collector`를 관리 권한으로 등록한다. 운영자와 다른 계정으로 유지한다.
 3. GitHub 저장소 변수 `QWER_FIREBASE_PROJECT_ID`와 시크릿 `FIRECRAWL_API_KEY`, `QWER_FIREBASE_WEB_API_KEY`, `QWER_COLLECTOR_EMAIL`, `QWER_COLLECTOR_PASSWORD`를 설정한다.
 4. 워크플로를 기본 브랜치에 반영한 뒤 `QWER_COLLECTION_ENABLED=true`로 설정하고 수동 실행으로 요약을 확인한다. 이때 `QWER_CANDIDATE_STORAGE_ENABLED`는 비워 두어 Firestore 쓰기 없이 검증한다. 후보 쓰기 권한을 확인한 뒤에만 해당 변수를 `true`로 바꾼다. 저장이 일부 완료된 뒤 실패하면 실행 요약에서 건수를 확인하고 재실행한다. 같은 문서 ID로 다시 저장된다.
-5. 후보를 약 2주간 기존 수동 일정과 비교하고, 기존 앱과 관리자 권한이 유지되는 것을 확인한다. 운영 관리자 UID를 등록한 후 GitHub 저장소 변수 `QWER_ADMIN_FIREBASE_CONFIG`에 운영 Firebase 웹 앱의 `projectId`, `apiKey`, `appId`만 포함하는 JSON을 설정한다. Firebase 웹 설정은 브라우저에 공개되므로 비밀번호나 서비스 계정 키를 넣지 않는다.
-6. `QWER_ADMIN_ENABLED=true`로 설정하고 `pages` 워크플로를 수동 실행한다. 기존 GitHub Pages 주소의 `/admin/`에서 운영자 접속을 확인한다. 비인가 계정 접근이 차단되는 것을 확인한 뒤 실제 일정에 대해 승인하고 앱에서 표시를 확인한다. 관리자 웹 배포를 되돌리려면 해당 변수를 끄고 Pages를 다시 실행한다. 접근 권한은 Pages 노출 여부와 별개이므로 필요하면 Firebase에서도 관리자 역할을 해제한다.
+5. 후보를 약 2주간 기존 수동 일정과 비교한다. Firebase Authentication에서 Google 제공업체를 켜고 실제 GitHub Pages 호스트를 승인된 도메인에 추가한다(호스트명만, 경로 제외). GitHub 저장소 변수 `QWER_ADMIN_FIREBASE_CONFIG`에 운영 Firebase 웹 앱의 `projectId`, `apiKey`, `appId`, `authDomain`을 포함하는 JSON을 설정한다. `authDomain`은 `rockcrabcalendar-9e261.firebaseapp.com`이다. Firebase 웹 설정은 브라우저에 공개되므로 비밀번호나 서비스 계정 키를 넣지 않는다.
+6. `QWER_ADMIN_ENABLED=true`로 설정하고 `pages` 워크플로를 수동 실행한다. 기존 GitHub Pages 주소의 `/admin/`에서 운영자가 Google로 처음 로그인하면, 권한을 부여하기 전에는 후보 화면이 열리지 않아야 한다. Firebase Authentication에서 본인 계정의 UID를 확인하고 `scheduleRoles/{uid}`에 `role: operator`를 등록한 뒤 다시 로그인한다. 역할 없는 Google 계정은 계속 접근이 거부되는지 확인한 뒤 실제 일정에 대해 승인하고 앱에서 표시를 확인한다. 관리자 웹 배포를 되돌리려면 해당 변수를 끄고 Pages를 다시 실행한다. 접근 권한은 Pages 노출 여부와 별개이므로 필요하면 Firebase에서도 관리자 역할을 해제한다.
 
 `scheduleRoles`는 앱이나 웹에서 읽거나 수정할 수 없다. 프로젝트 권한이 있는 운영자가 Firebase Authentication의 UID를 확인한 뒤 콘솔에서 역할을 등록한다. Firebase 콘솔에 로그인한 Google 계정과 관리자 웹의 Firebase Authentication 계정은 별개다. 계정 암호는 문서, 코드, 채팅에 남기지 않는다.
 

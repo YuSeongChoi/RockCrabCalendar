@@ -43,9 +43,10 @@ jobs:
             printf '%s' "$ADMIN_FIREBASE_CONFIG" | jq -es '
               if length == 1 and (.[0] | type == "object"
                 and .projectId == "rockcrabcalendar-9e261"
+                and .authDomain == "rockcrabcalendar-9e261.firebaseapp.com"
                 and (.apiKey | type == "string" and length > 0)
                 and (.appId | type == "string" and length > 0))
-              then .[0] | {projectId, apiKey, appId}
+              then .[0] | {projectId, apiKey, appId, authDomain}
               else error("Invalid RockCrabCalendar web config")
               end
             ' > "$RUNNER_TEMP/pages/admin/firebase-config.json"

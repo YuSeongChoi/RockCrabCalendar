@@ -9,12 +9,12 @@ const project = 'demo-rockcrab';
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 if (host !== '127.0.0.1:8080') throw new Error('Run against the local demo emulator.');
 const root = `http://${host}/v1/projects/${project}/databases/(default)/documents`;
-const token = uid => {
+const token = (uid, provider = 'password') => {
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   return `${encode({ alg: 'none', typ: 'JWT' })}.${encode({
     sub: uid, user_id: uid, aud: project, iss: `https://securetoken.google.com/${project}`,
-    iat: now, exp: now + 3600, firebase: { sign_in_provider: 'password' },
+    iat: now, exp: now + 3600, firebase: { sign_in_provider: provider },
   })}.`;
 };
 const string = value => ({ stringValue: value });
@@ -28,7 +28,8 @@ async function request(path, auth, method = 'GET', data) {
   return response.status;
 }
 const put = (path, auth, fields) => request('/' + path, auth, 'PATCH', { fields });
-const admin = token('operator-fixture');
+const admin = token('operator-fixture', 'google.com');
+const googleReader = token('reader-fixture', 'google.com');
 const collector = token('collector-fixture');
 const reader = token('reader-fixture');
 assert.equal(await put('scheduleRoles/operator-fixture', 'owner', { role: string('operator') }), 200);
@@ -56,6 +57,7 @@ assert.equal(await request('/schedules/demo', null, 'DELETE'), 403);
 assert.equal(await write(collector), 200, 'collector can create a candidate');
 assert.equal(await write(collector, { place: string('New venue') }, false), 200);
 assert.equal(await request('/scheduleCandidates', admin), 200, 'operator can list candidates');
+assert.equal(await request('/scheduleCandidates', googleReader), 403);
 assert.equal(await request('/scheduleCandidates', null), 403);
 assert.equal(await request('/' + path, reader), 403);
 assert.equal(await request('/' + path, collector), 403);
@@ -100,6 +102,7 @@ assert.equal(await commit(admin, approval), 403);
 assert.equal(await commit(admin, publicWrite), 403);
 assert.equal(await commit(null, approval, publicWrite), 403);
 assert.equal(await commit(reader, approval, publicWrite), 403);
+assert.equal(await commit(googleReader, approval, publicWrite), 403);
 assert.equal(await commit(collector, approval, publicWrite), 403);
 assert.equal(await commit(admin, approval, {
   update: { ...publicWrite.update, fields: { ...publicWrite.update.fields, title: string('Different') } },

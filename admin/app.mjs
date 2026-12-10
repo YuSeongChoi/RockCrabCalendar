@@ -3,6 +3,7 @@ import { legacyDocumentId, publicationFields } from './publication.mjs';
 const sdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const $ = id => document.getElementById(id);
 const login = $('login');
+const googleLogin = $('google-login');
 const review = $('review');
 const report = message => { $('status').textContent = message; };
 const fields = ['title', 'localDate', 'time', 'timeZone', 'place', 'sourceUrl'];
@@ -106,7 +107,7 @@ async function start() {
     }
   }
 
-  login.addEventListener('submit', async event => {
+  if (local) login.addEventListener('submit', async event => {
     event.preventDefault();
     const button = event.submitter;
     button.disabled = true;
@@ -120,7 +121,26 @@ async function start() {
       button.disabled = false;
     }
   });
-  login.querySelector('button').disabled = false;
+  if (local) {
+    login.querySelector('button').disabled = false;
+  } else {
+    googleLogin.addEventListener('click', async () => {
+      googleLogin.disabled = true;
+      report('Google에 로그인하는 중입니다.');
+      try {
+        const provider = new authSdk.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await authSdk.signInWithPopup(auth, provider);
+      } catch (error) {
+        report(error.code === 'auth/popup-blocked' ? '이 사이트의 팝업을 허용하고 다시 시도해 주세요.'
+          : error.code === 'auth/popup-closed-by-user' ? 'Google 로그인 창이 닫혔습니다.'
+          : 'Google 로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        googleLogin.disabled = false;
+      }
+    });
+    googleLogin.disabled = false;
+  }
   $('logout').addEventListener('click', () => authSdk.signOut(auth).catch(() => report('로그아웃에 실패했습니다.')));
   $('refresh').addEventListener('click', refresh);
   $('filter').addEventListener('change', () => select(null));
@@ -189,7 +209,8 @@ async function start() {
 
   authSdk.onAuthStateChanged(auth, user => {
     generation++;
-    login.hidden = !!user;
+    login.hidden = !local || !!user;
+    googleLogin.hidden = local || !!user;
     $('logout').hidden = !user;
     $('workspace').hidden = true;
     records = [];
@@ -205,14 +226,16 @@ async function loadProductionConfig() {
   }
   const response = await fetch('./firebase-config.json', { cache: 'no-store' });
   if (!response.ok) throw new Error('운영 Firebase 웹 설정을 읽을 수 없습니다.');
-  const { apiKey, appId, projectId } = await response.json();
-  if (!apiKey || !appId || projectId !== 'rockcrabcalendar-9e261') {
+  const { apiKey, appId, authDomain, projectId } = await response.json();
+  if (!apiKey || !appId || projectId !== 'rockcrabcalendar-9e261'
+      || authDomain !== 'rockcrabcalendar-9e261.firebaseapp.com') {
     throw new Error('RockCrabCalendar 운영 Firebase 웹 설정을 확인해 주세요.');
   }
-  return { apiKey, appId, projectId };
+  return { apiKey, appId, authDomain, projectId };
 }
 
 start().catch(error => {
   login.hidden = true;
+  googleLogin.hidden = true;
   report(error.message || '관리자 웹을 시작하지 못했습니다.');
 });

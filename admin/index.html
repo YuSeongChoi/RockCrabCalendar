@@ -18,7 +18,8 @@
   <main>
     <h1>QWER 일정 검토</h1>
     <p id="status" role="status"></p>
-    <form id="login" method="post">
+    <button id="google-login" class="primary" type="button" hidden disabled>Google로 로그인</button>
+    <form id="login" method="post" hidden>
       <label>이메일<input name="email" type="email" autocomplete="username" required></label>
       <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="primary" disabled>로그인</button>
