@@ -2,7 +2,7 @@ name: QWER Schedule Review
 
 "on":
   schedule:
-    - cron: '17 0 * * *' # 09:17 KST
+    - cron: '18 1 * * *' # 10:18 KST
   workflow_dispatch:
 
 permissions:
