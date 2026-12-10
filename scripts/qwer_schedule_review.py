@@ -22,6 +22,15 @@ MODEL = ROOT / "RockCrabCalendar/Modules/RockCrabDomain/Sources/RockCrabDomain/M
 SOURCE = "https://namu.wiki/w/" + quote("QWER/공연 및 행사")
 KST = ZoneInfo("Asia/Seoul")
 TOUR_CITIES = {"홍콩": "HONG KONG", "싱가포르": "SINGAPORE"}
+TOUR_TITLE = re.compile(r"QWER \d+(?:st|nd|rd|th) (?:WORLD )?TOUR\b", re.I)
+FAN_CONCERT_TITLE = re.compile(r"(?:The |QWER )?\d+(?:st|nd|rd|th) Fan Concert\b", re.I)
+TABLE_HEADERS = {
+    ("행사명", "장소"): "event",
+    ("공연명", "장소"): "event",
+    ("국가 및 도시", "장소"): "tour",
+    ("장소", "도시명"): "fan_concert",
+}
+FLAG_PREFIX = re.compile(r"^\[?[^\[\]]+? 국기\]?\s+")
 
 
 @dataclass(frozen=True)
@@ -60,43 +69,52 @@ def cell_text(value):
 
 
 def event_days(value, year):
+    value = unicodedata.normalize("NFKC", value).replace("〜", "~")
+    value = re.sub(r"(?<=\d|일)\s*\([월화수목금토일](?:요일)?\)", "", value)
+    if re.fullmatch(r"20\d{2}-\d{2}-\d{2}", value):
+        return [date.fromisoformat(value)]
     match = re.fullmatch(
-        r"(\d{1,2})\s*(?:월|\.)\s*(\d{1,2})\s*일?\.?"
-        r"(?:\s*[~–-]\s*(?:(\d{1,2})\s*(?:월|\.)\s*)?(\d{1,2})\s*일?\.?)?",
+        r"(?:(20\d{2})\s*(?:년|\.)\s*)?(\d{1,2})\s*(?:월|\.)\s*(\d{1,2})\s*일?\.?"
+        r"(?:\s*[~–—-]\s*(?:(20\d{2})\s*(?:년|\.)\s*)?"
+        r"(?:(\d{1,2})\s*(?:월|\.)\s*)?(\d{1,2})\s*일?\.?)?",
         value,
     )
     if not match:
         return []
-    month, day, end_month, end_day = (int(part) if part else None for part in match.groups())
+    first_year, month, day, end_year, end_month, end_day = (
+        int(part) if part else None for part in match.groups()
+    )
+    year = first_year or year
+    if year is None:
+        return []
     start = date(year, month, day)
-    finish = date(year, end_month or month, end_day or day)
+    finish = date(end_year or year + (month == 12 and end_month == 1), end_month or month, end_day or day)
     span = (finish - start).days
     if not 0 <= span <= 7:
         return []
     return [start + timedelta(days=offset) for offset in range(span + 1)]
 
 
-def parse_events(markdown):
+def parse_events(markdown, unresolved=None, *, current_year=None):
     year = None
     section_year = None
-    columns = None
-    tour = ""
+    table = None
+    series = ""
     recognized_tables = 0
     events = set()
     skipped = 0
     for raw in markdown.splitlines():
         if raw.startswith("#"):
-            columns = None
-            tour = ""
+            table = None
+            series = ""
             year_match = re.search(r"\b(20\d{2})년", raw)
             section_year = int(year_match[1]) if year_match else None
             year = section_year
             continue
         if not raw.startswith("|"):
-            if columns:
-                columns = None
-                tour = ""
-                year = section_year
+            table = None
+            series = ""
+            year = section_year
             continue
         cells = [cell_text(cell) for cell in re.split(r"(?<!\\)\|", raw.strip())[1:-1]]
         if not cells:
@@ -105,36 +123,47 @@ def parse_events(markdown):
             year_match = re.fullmatch(r"(20\d{2})년", cells[0])
             if year_match:
                 year = int(year_match[1])
-            elif re.match(r"QWER \d+(?:st|nd|rd|th) TOUR\b", cells[0], re.I):
-                tour = cells[0]
-                year = None
-                columns = None
+            elif TOUR_TITLE.match(cells[0]) or FAN_CONCERT_TITLE.match(cells[0]):
+                series = cells[0]
+                year = section_year
+                table = None
             continue
         if cells[0] == "날짜" and len(cells) >= 3:
-            columns = cells[:3] if cells[1] in {"행사명", "공연명", "국가 및 도시"} and cells[2] == "장소" else None
-            recognized_tables += columns is not None
+            table = TABLE_HEADERS.get(tuple(cells[1:3]))
+            recognized_tables += table is not None
             continue
-        if not columns or not year or len(cells) < 3 or not cells[1]:
+        if not table or len(cells) < 3 or not cells[1]:
             continue
         title, place = cells[1:3]
-        if columns[1] == "국가 및 도시":
-            if not tour:
+        if table in {"tour", "fan_concert"}:
+            if not series:
                 skipped += 1
                 continue
-            title = f"{tour} {TOUR_CITIES.get(title, title)}"
+            if table == "fan_concert":
+                title, place = place, title
+                place = FLAG_PREFIX.sub("", place)
+            city = FLAG_PREFIX.sub("", title)
+            if not city:
+                skipped += 1
+                continue
+            title = f"{series} {TOUR_CITIES.get(city, city)}"
         try:
             days = event_days(cells[0].strip("~") if cells[0].startswith("~~") else cells[0], year)
         except ValueError:
             days = []
         if not days:
-            if any(char.isdigit() for char in cells[0]):
+            date_text = cells[0]
+            if re.match(r"^(?:~~)?(?:\d|미정|추후)", date_text):
                 skipped += 1
+                if unresolved is not None and (year is None or current_year is None or year >= current_year
+                        or any(int(value) >= current_year for value in re.findall(r"\b20\d{2}\b", date_text))):
+                    unresolved.append((title, place, date_text))
             continue
         # Retain a reason for review without reproducing the wiki's notes.
         note = "취소·변경 표기 확인" if cells[0].startswith("~~") or any(
             re.search(r"취소|연기|변경", cell) for cell in cells[3:]
         ) else ""
-        if len(days) > 1 and columns[1] != "국가 및 도시" and not note:
+        if len(days) > 1 and table == "event" and not note:
             note = "행사 기간 중 실제 출연일 확인"
         events.update(Event(title, day, place, note) for day in days)
     if not recognized_tables or not events:
@@ -183,7 +212,7 @@ def classify(event, baseline):
     return "신규 후보"
 
 
-def build_candidates(events, baseline, collected_at):
+def build_candidates(events, baseline, collected_at, unresolved=()):
     groups = {}
     for event in events:
         if event.day >= collected_at.astimezone(KST).date():
@@ -215,6 +244,20 @@ def build_candidates(events, baseline, collected_at):
                 for row in observations
             ],
         })
+    unresolved_ids = set()
+    for title, place, date_text in sorted(set(unresolved)):
+        identifier = "\n".join((SOURCE, "unresolved", normalized(date_text), normalized(title), normalized(place)))
+        key = sha256(identifier.encode("utf-8")).hexdigest()
+        if key in unresolved_ids:
+            continue
+        unresolved_ids.add(key)
+        candidates.append({
+            "id": key,
+            "sourceUrl": SOURCE, "localDate": None, "title": title, "place": place or None,
+            "collectedAt": collected_at.isoformat(timespec="seconds"),
+            "classification": "미해석", "sourceDateText": date_text[:200],
+            "reviewReasons": ["원본 날짜에서 단일 공연일을 확정할 수 없습니다."], "observations": [],
+        })
     return candidates
 
 
@@ -236,8 +279,10 @@ def main():
     try:
         baseline = load_baseline(MODEL.read_text(encoding="utf-8"))
         markdown = args.markdown.read_text(encoding="utf-8") if args.markdown else fetch_markdown()
-        events, skipped = parse_events(markdown)
-        candidates = build_candidates(events, baseline, datetime.now(KST))
+        collected_at = datetime.now(KST)
+        unresolved = []
+        events, skipped = parse_events(markdown, unresolved, current_year=collected_at.year)
+        candidates = build_candidates(events, baseline, collected_at, unresolved)
         if args.json_output:
             payload = {"schemaVersion": 1, "skippedRows": skipped, "candidates": candidates}
             args.json_output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -252,7 +297,8 @@ def main():
             reasons = safe(", ".join(candidate["reviewReasons"]))
             title = safe(candidate["title"])
             place = safe(candidate["place"] or "미정")
-            print(f"| {candidate['classification']} | {candidate['localDate']} | {title} | {place} | {reasons} |")
+            day = safe(candidate["localDate"] or candidate.get("sourceDateText", "미정"))
+            print(f"| {candidate['classification']} | {day} | {title} | {place} | {reasons} |")
     else:
         print("\n읽을 수 있는 표에서 예정 공연이 발견되지 않았습니다.")
     if skipped:

@@ -42,10 +42,12 @@ def candidate_writes(payload, root):
         day = candidate["localDate"]
         title = candidate["title"]
         place = candidate["place"]
+        raw_date = candidate.get("sourceDateText")
         if (
             not re.fullmatch(r"[a-f0-9]{64}", key) or key in writes
             or candidate["sourceUrl"] != SOURCE
-            or date.fromisoformat(day).isoformat() != day
+            or (day is not None and (date.fromisoformat(day).isoformat() != day or raw_date is not None))
+            or (day is None and (not isinstance(raw_date, str) or not 0 < len(raw_date) <= 200))
             or not isinstance(title, str) or not 0 < len(title) <= 300
             or (place is not None and (not isinstance(place, str) or len(place) > 300))
         ):
@@ -56,11 +58,14 @@ def candidate_writes(payload, root):
             if places:
                 reasons += " / 수집된 장소: " + ", ".join(places)
         fields = {
-            "sourceUrl": {"stringValue": SOURCE}, "localDate": {"stringValue": day},
+            "sourceUrl": {"stringValue": SOURCE},
+            "localDate": {"nullValue": None} if day is None else {"stringValue": day},
             "title": {"stringValue": title},
             "place": {"nullValue": None} if place is None else {"stringValue": place},
             "reviewNote": {"stringValue": reasons[:1000]},
         }
+        if raw_date is not None:
+            fields["sourceDateText"] = {"stringValue": raw_date}
         writes[key] = {
             "update": {"name": f"{root}/scheduleCandidates/{key}", "fields": fields},
             "updateTransforms": [{"fieldPath": "collectedAt", "setToServerValue": "REQUEST_TIME"}],
