@@ -1,4 +1,4 @@
-import { legacyDocumentId, publicationFields } from './publication.mjs';
+import { legacyDocumentId, previewPublication, publicationFields } from './publication.mjs';
 
 const sdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const $ = id => document.getElementById(id);
@@ -26,6 +26,7 @@ async function start() {
   if (local) dbSdk.connectFirestoreEmulator(db, '127.0.0.1', 8080);
 
   let records = [];
+  let existingSchedules = null;
   let selected = null;
   let generation = 0;
   let saving = false;
@@ -37,11 +38,13 @@ async function start() {
       const data = record.review ?? record.original;
       for (const key of fields) review.elements[key].value = data[key] ?? '';
       if (!record.review) review.elements.sourceUrl.value = '';
+      review.elements.officialVerified.checked = data.officialVerified === true;
       review.elements.category.value = data.category ?? '공연';
       for (const input of review.querySelectorAll('[name="member"]')) {
         input.checked = data.members?.includes(input.value) ?? false;
       }
-      $('original').textContent = [record.original.localDate, record.original.title, record.original.place || '장소 미정'].join(' / ');
+      $('original').textContent = [record.original.localDate ?? record.original.sourceDateText ?? '날짜 미정',
+        record.original.title, record.original.place || '장소 미정'].join(' / ');
       $('review-note').textContent = record.original.reviewNote ?? '';
       $('review-note').hidden = !record.original.reviewNote;
       const link = $('source');
@@ -56,7 +59,12 @@ async function start() {
 
   function render() {
     const filter = $('filter').value;
-    const visible = records.filter(record => filter === 'all' || filter === (record.review?.state ?? 'pending'));
+    const visible = records.filter(record => {
+      const state = record.review?.state ?? 'pending';
+      if (filter === 'preview') return previewPublication(record, existingSchedules) === '';
+      if (filter === 'unresolved') return state === 'pending' && !(record.review?.localDate || record.original.localDate);
+      return filter === 'all' || filter === state;
+    });
     $('candidates').replaceChildren(...visible.map(record => {
       const item = document.createElement('li');
       const button = document.createElement('button');
@@ -65,8 +73,8 @@ async function start() {
       button.disabled = saving;
       button.setAttribute('aria-pressed', String(selected?.id === record.id));
       button.textContent = record.review?.title ?? record.original.title;
-      detail.textContent = (record.review?.localDate ?? record.original.localDate)
-        + ' / ' + labels[record.review?.state ?? 'pending'];
+      detail.textContent = [record.review?.localDate || record.original.localDate || record.original.sourceDateText || '날짜 미정',
+        previewPublication(record, existingSchedules) || '자동 발행 미리보기'].join(' / ');
       button.append(detail);
       button.addEventListener('click', () => select(record));
       item.append(button);
@@ -86,6 +94,7 @@ async function start() {
     $('workspace').hidden = true;
     select(null);
     records = [];
+    existingSchedules = null;
     render();
     report('후보를 불러오는 중입니다.');
     try {
@@ -94,10 +103,16 @@ async function start() {
         dbSdk.getDocsFromServer(dbSdk.collection(db, 'scheduleReviews')),
       ]);
       if (version !== generation || uid !== auth.currentUser?.uid) return;
+      const published = await dbSdk.getDocsFromServer(dbSdk.collection(db, 'schedules')).catch(() => null);
+      if (version !== generation || uid !== auth.currentUser?.uid) return;
+      existingSchedules = published?.docs.map(entry => {
+        const data = entry.data();
+        return { id: entry.id, title: data.title, place: data.place, date: data.date?.toDate?.() };
+      }) ?? null;
       const byId = new Map(drafts.docs.map(entry => [entry.id, entry.data()]));
       records = source.docs.map(entry => ({
         id: entry.id, original: entry.data(), review: byId.get(entry.id),
-      })).sort((a, b) => a.original.localDate.localeCompare(b.original.localDate));
+      })).sort((a, b) => (a.original.localDate ?? '').localeCompare(b.original.localDate ?? ''));
       $('workspace').hidden = false;
       report(`후보 ${records.length}건`);
       render();
@@ -144,6 +159,9 @@ async function start() {
   $('logout').addEventListener('click', () => authSdk.signOut(auth).catch(() => report('로그아웃에 실패했습니다.')));
   $('refresh').addEventListener('click', refresh);
   $('filter').addEventListener('change', () => select(null));
+  review.addEventListener('input', event => {
+    if (event.target !== review.elements.officialVerified) review.elements.officialVerified.checked = false;
+  });
 
   review.addEventListener('submit', async event => {
     event.preventDefault();
@@ -154,6 +172,7 @@ async function start() {
     data.category = review.elements.category.value;
     data.members = new FormData(review).getAll('member');
     data.state = event.submitter.value;
+    if (review.elements.officialVerified.checked) data.officialVerified = true;
     if (!data.title || (data.sourceUrl && !data.sourceUrl.startsWith('https://'))) {
       report('행사명과 HTTPS 공식 출처 주소를 확인해 주세요.');
       return;
@@ -214,6 +233,7 @@ async function start() {
     $('logout').hidden = !user;
     $('workspace').hidden = true;
     records = [];
+    existingSchedules = null;
     select(null);
     report('');
     if (user) refresh();

@@ -95,7 +95,7 @@ def event_days(value, year):
     return [start + timedelta(days=offset) for offset in range(span + 1)]
 
 
-def parse_events(markdown):
+def parse_events(markdown, unresolved=None, *, current_year=None):
     year = None
     section_year = None
     table = None
@@ -152,8 +152,12 @@ def parse_events(markdown):
         except ValueError:
             days = []
         if not days:
-            if any(char.isdigit() for char in cells[0]):
+            date_text = cells[0]
+            if re.match(r"^(?:~~)?(?:\d|미정|추후)", date_text):
                 skipped += 1
+                if unresolved is not None and (year is None or current_year is None or year >= current_year
+                        or any(int(value) >= current_year for value in re.findall(r"\b20\d{2}\b", date_text))):
+                    unresolved.append((title, place, date_text))
             continue
         # Retain a reason for review without reproducing the wiki's notes.
         note = "취소·변경 표기 확인" if cells[0].startswith("~~") or any(
@@ -208,7 +212,7 @@ def classify(event, baseline):
     return "신규 후보"
 
 
-def build_candidates(events, baseline, collected_at):
+def build_candidates(events, baseline, collected_at, unresolved=()):
     groups = {}
     for event in events:
         if event.day >= collected_at.astimezone(KST).date():
@@ -240,6 +244,20 @@ def build_candidates(events, baseline, collected_at):
                 for row in observations
             ],
         })
+    unresolved_ids = set()
+    for title, place, date_text in sorted(set(unresolved)):
+        identifier = "\n".join((SOURCE, "unresolved", normalized(date_text), normalized(title), normalized(place)))
+        key = sha256(identifier.encode("utf-8")).hexdigest()
+        if key in unresolved_ids:
+            continue
+        unresolved_ids.add(key)
+        candidates.append({
+            "id": key,
+            "sourceUrl": SOURCE, "localDate": None, "title": title, "place": place or None,
+            "collectedAt": collected_at.isoformat(timespec="seconds"),
+            "classification": "미해석", "sourceDateText": date_text[:200],
+            "reviewReasons": ["원본 날짜에서 단일 공연일을 확정할 수 없습니다."], "observations": [],
+        })
     return candidates
 
 
@@ -261,8 +279,10 @@ def main():
     try:
         baseline = load_baseline(MODEL.read_text(encoding="utf-8"))
         markdown = args.markdown.read_text(encoding="utf-8") if args.markdown else fetch_markdown()
-        events, skipped = parse_events(markdown)
-        candidates = build_candidates(events, baseline, datetime.now(KST))
+        collected_at = datetime.now(KST)
+        unresolved = []
+        events, skipped = parse_events(markdown, unresolved, current_year=collected_at.year)
+        candidates = build_candidates(events, baseline, collected_at, unresolved)
         if args.json_output:
             payload = {"schemaVersion": 1, "skippedRows": skipped, "candidates": candidates}
             args.json_output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -277,7 +297,8 @@ def main():
             reasons = safe(", ".join(candidate["reviewReasons"]))
             title = safe(candidate["title"])
             place = safe(candidate["place"] or "미정")
-            print(f"| {candidate['classification']} | {candidate['localDate']} | {title} | {place} | {reasons} |")
+            day = safe(candidate["localDate"] or candidate.get("sourceDateText", "미정"))
+            print(f"| {candidate['classification']} | {day} | {title} | {place} | {reasons} |")
     else:
         print("\n읽을 수 있는 표에서 예정 공연이 발견되지 않았습니다.")
     if skipped:

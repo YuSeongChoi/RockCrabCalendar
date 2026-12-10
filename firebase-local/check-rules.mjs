@@ -61,6 +61,16 @@ assert.equal(await request('/scheduleCandidates', googleReader), 403);
 assert.equal(await request('/scheduleCandidates', null), 403);
 assert.equal(await request('/' + path, reader), 403);
 assert.equal(await request('/' + path, collector), 403);
+const unresolvedPath = 'scheduleCandidates/' + 'b'.repeat(64);
+const unresolved = {
+  update: { name: ref(unresolvedPath), fields: { ...fields,
+    localDate: { nullValue: null }, sourceDateText: string('추후 공지') } },
+  updateTransforms: [{ fieldPath: 'collectedAt', setToServerValue: 'REQUEST_TIME' }],
+};
+assert.equal(await request(':commit', reader, 'POST', { writes: [unresolved] }), 403);
+assert.equal(await request(':commit', collector, 'POST', { writes: [unresolved] }), 200);
+assert.equal(await request('/' + unresolvedPath, admin), 200);
+assert.equal(await request('/' + unresolvedPath, null), 403);
 assert.equal(await write(reader, {}, false), 403);
 assert.equal(await write(collector, { localDate: string('2027-01-03') }, false), 403);
 assert.equal(await write(collector, { place: string('x'.repeat(301)) }, false), 403);
@@ -146,7 +156,7 @@ if (process.argv.includes('--collector')) {
       assert.equal(response.status, 200);
       return response.json();
     };
-    assert.equal((await read('scheduleCandidates')).documents.length, 1);
+    assert.equal((await read('scheduleCandidates')).documents.length, 2);
     const candidate = (await read(path)).fields;
     assert.equal(candidate.place.stringValue, 'Updated venue');
     assert.equal(candidate.reviewNote.stringValue, '시작 시각 확인');

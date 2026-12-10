@@ -15,11 +15,13 @@ service cloud.firestore {
     function validCandidate(candidateId, data) {
       let fields = ['sourceUrl', 'localDate', 'title', 'place', 'collectedAt'];
       return candidateId.matches('^[a-f0-9]{64}$')
-        && data.keys().hasOnly(fields.concat(['reviewNote']))
+        && data.keys().hasOnly(fields.concat(['reviewNote', 'sourceDateText']))
         && data.keys().hasAll(fields)
         && data.sourceUrl == 'https://namu.wiki/w/QWER/%EA%B3%B5%EC%97%B0%20%EB%B0%8F%20%ED%96%89%EC%82%AC'
-        && data.localDate is string
-        && data.localDate.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && ((data.localDate is string && !('sourceDateText' in data)
+          && data.localDate.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'))
+          || (data.localDate == null && data.sourceDateText is string
+            && data.sourceDateText.size() > 0 && data.sourceDateText.size() <= 200))
         && data.title is string && data.title.size() > 0 && data.title.size() <= 300
         && (data.place == null || (data.place is string && data.place.size() <= 300))
         && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 1000))
@@ -35,7 +37,8 @@ service cloud.firestore {
 
     function validReview(data) {
       let fields = ['title', 'localDate', 'time', 'timeZone', 'place', 'sourceUrl', 'category', 'members', 'state', 'updatedAt'];
-      return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['approvedBy']))
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['approvedBy', 'officialVerified']))
+        && (!('officialVerified' in data) || data.officialVerified is bool)
         && data.title is string && data.title.size() > 0 && data.title.size() <= 300
         && data.localDate is string && data.localDate.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
         && data.time is string && data.time.matches('^(([01][0-9]|2[0-3]):[0-5][0-9])?$')
