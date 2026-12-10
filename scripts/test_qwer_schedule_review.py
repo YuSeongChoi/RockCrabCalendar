@@ -41,6 +41,41 @@ class ScheduleReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_events("# Access denied")
 
+    def test_world_tour_and_fan_concert_use_their_own_columns(self):
+        page = """
+## 팬 콘서트
+| **The 1st Fan Concert < QWER >** |
+| 날짜 | 장소 | 도시명 |
+| 2027년 |
+| 2월 6일(토) | 대한민국 국기<br>공연장 A | 서울 |
+
+## 월드 투어
+| **QWER 1ST WORLD TOUR < ROCKATION >** |
+| 날짜 | 국가 및 도시 | 장소 | 비고 |
+| **2027년** |
+| 3월 20일<br>~ 21일 | 일본 국기 도쿄 | 공연장 B | |
+"""
+        events, skipped = parse_events(page)
+        self.assertEqual(skipped, 0)
+        self.assertEqual({(event.title.split()[-1], event.place, event.day.day) for event in events}, {
+            ("서울", "공연장 A", 6), ("도쿄", "공연장 B", 20), ("도쿄", "공연장 B", 21),
+        })
+
+    def test_explicit_year_and_short_rollover_do_not_guess_missing_dates(self):
+        page = """
+| 날짜 | 행사명 | 장소 |
+| 2027-01-02 | 연도 명시 | 공연장 |
+| 1월 3일 | 연도 없음 | 공연장 |
+| 2026년 12월 31일 ~ 1월 2일 | 연말 행사 | 공연장 |
+| 2027년 1월 1일 ~ 1월 25일 | 긴 기간 | 공연장 |
+"""
+        events, skipped = parse_events(page)
+        self.assertEqual(skipped, 2)
+        self.assertEqual({item.title for item in events}, {"연도 명시", "연말 행사"})
+        self.assertEqual(sorted(item.day.isoformat() for item in events if item.title == "연말 행사"), [
+            "2026-12-31", "2027-01-01", "2027-01-02",
+        ])
+
     def test_repeated_rows_and_venue_changes_keep_one_candidate_id(self):
         collected = datetime(2026, 12, 9, 9, 17, tzinfo=KST)
         first = Event("QWER 공연", date(2027, 1, 2), "장소 1", "")
