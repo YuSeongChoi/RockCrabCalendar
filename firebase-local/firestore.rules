@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Role documents are provisioned by an authorized Firebase project operator.
+    function hasRole(role) {
+      return request.auth != null
+        && get(/databases/$(database)/documents/scheduleRoles/$(request.auth.uid)).data.role == role;
+    }
+
+    match /scheduleRoles/{uid} {
+      allow read, write: if false;
+    }
+
+    // The collector owns the source fields. Operator edits will live separately.
+    function validCandidate(candidateId, data) {
+      let fields = ['sourceUrl', 'localDate', 'title', 'place', 'collectedAt'];
+      return candidateId.matches('^[a-f0-9]{64}$')
+        && data.keys().hasOnly(fields.concat(['reviewNote']))
+        && data.keys().hasAll(fields)
+        && data.sourceUrl == 'https://namu.wiki/w/QWER/%EA%B3%B5%EC%97%B0%20%EB%B0%8F%20%ED%96%89%EC%82%AC'
+        && data.localDate is string
+        && data.localDate.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 300
+        && (data.place == null || (data.place is string && data.place.size() <= 300))
+        && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 1000))
+        && data.collectedAt == request.time;
+    }
+
+    match /scheduleCandidates/{candidateId} {
+      allow read: if hasRole('operator');
+      allow create: if hasRole('collector') && validCandidate(candidateId, request.resource.data);
+      allow update: if hasRole('collector') && validCandidate(candidateId, request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'place', 'reviewNote', 'collectedAt']);
+    }
+
+    function validReview(data) {
+      let fields = ['title', 'localDate', 'time', 'timeZone', 'place', 'sourceUrl', 'category', 'members', 'state', 'updatedAt'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['approvedBy']))
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 300
+        && data.localDate is string && data.localDate.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.time is string && data.time.matches('^(([01][0-9]|2[0-3]):[0-5][0-9])?$')
+        && data.timeZone is string && data.timeZone.size() <= 100
+        && (data.time == '' || data.timeZone.size() > 0)
+        && data.place is string && data.place.size() <= 300
+        && data.sourceUrl is string && data.sourceUrl.size() <= 1000
+        && (data.sourceUrl == '' || data.sourceUrl.matches('^https://[^ ]+$'))
+        && data.category in ['공연', '팬사인회', '시상식', '기타']
+        && data.members is list && data.members.size() <= 4
+        && data.members.hasOnly(['Q', 'W', 'E', 'R'])
+        && data.members.toSet().size() == data.members.size()
+        && (data.state in ['pending', 'held'] && !('approvedBy' in data)
+          || data.state == 'published' && data.approvedBy == request.auth.uid
+            && data.sourceUrl != '' && data.members.size() > 0)
+        && data.updatedAt == request.time;
+    }
+
+    function publicPath(candidateId) {
+      return /databases/$(database)/documents/schedules/$(candidateId);
+    }
+
+    function matchesApproval(data, approval) {
+      let fields = ['title', 'date', 'time', 'isAllDay', 'timeStatus', 'place', 'category', 'members', 'shouldNotify', 'sourceUrl'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['startTime']))
+        && approval.state == 'published' && approval.updatedAt == request.time
+        && approval.approvedBy == request.auth.uid
+        && data.title == approval.title && data.place == approval.place
+        && data.category == approval.category && data.members == approval.members
+        && data.sourceUrl == approval.sourceUrl && data.date is timestamp
+        && data.isAllDay == false && data.shouldNotify == false
+        && (approval.time == '' && data.timeStatus == 'unspecified' && data.time == '' && !('startTime' in data)
+          || approval.time != '' && data.timeStatus == 'timed' && data.startTime is timestamp
+            && data.time is string && data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
+    }
+
+    match /scheduleReviews/{candidateId} {
+      allow read: if hasRole('operator');
+      allow create, update: if hasRole('operator')
+        && exists(/databases/$(database)/documents/scheduleCandidates/$(candidateId))
+        && (resource == null || resource.data.state != 'published')
+        && validReview(request.resource.data)
+        && (request.resource.data.state != 'published' || (
+          !exists(publicPath(candidateId)) && existsAfter(publicPath(candidateId))
+        ));
+    }
+
+    match /schedules/{scheduleId} {
+      // Released iOS builds query this collection without Firebase sign-in.
+      allow read: if true;
+      allow create: if hasRole('operator')
+        && exists(/databases/$(database)/documents/scheduleCandidates/$(scheduleId))
+        && matchesApproval(request.resource.data,
+          getAfter(/databases/$(database)/documents/scheduleReviews/$(scheduleId)).data);
+    }
+  }
+}
