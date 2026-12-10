@@ -50,6 +50,9 @@ const write = (auth, overrides = {}, create = true) => request(':commit', auth, 
 });
 
 assert.equal(await request('/schedules', null), 200, 'existing app can list');
+assert.equal(await request('/schedules/demo', null), 200);
+assert.equal(await put('schedules/demo', null, { title: string('Changed') }), 403);
+assert.equal(await request('/schedules/demo', null, 'DELETE'), 403);
 assert.equal(await write(collector), 200, 'collector can create a candidate');
 assert.equal(await write(collector, { place: string('New venue') }, false), 200);
 assert.equal(await request('/scheduleCandidates', admin), 200, 'operator can list candidates');
@@ -60,6 +63,8 @@ assert.equal(await write(reader, {}, false), 403);
 assert.equal(await write(collector, { localDate: string('2027-01-03') }, false), 403);
 assert.equal(await write(collector, { place: string('x'.repeat(301)) }, false), 403);
 assert.equal(await write(collector, { status: string('published') }, false), 403);
+assert.equal(await request('/scheduleRoles/collector-fixture', collector), 403);
+assert.equal(await put('scheduleRoles/collector-fixture', collector, { role: string('operator') }), 403);
 assert.equal(await put('scheduleRoles/reader-fixture', reader, { role: string('operator') }), 403);
 assert.equal(await put('schedules/demo', collector, { title: string('QWER') }), 403);
 assert.equal(await put('schedules/demo', admin, { title: string('QWER') }), 403);
@@ -93,6 +98,8 @@ const publicWrite = { update: { name: ref(publishedPath), fields: {
 const approval = reviewWrite('published', 'operator-fixture');
 assert.equal(await commit(admin, approval), 403);
 assert.equal(await commit(admin, publicWrite), 403);
+assert.equal(await commit(null, approval, publicWrite), 403);
+assert.equal(await commit(reader, approval, publicWrite), 403);
 assert.equal(await commit(collector, approval, publicWrite), 403);
 assert.equal(await commit(admin, approval, {
   update: { ...publicWrite.update, fields: { ...publicWrite.update.fields, title: string('Different') } },

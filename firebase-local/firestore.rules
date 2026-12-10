@@ -1,10 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Local prototype. Role documents are provisioned out of band.
+    // Role documents are provisioned by an authorized Firebase project operator.
     function hasRole(role) {
       return request.auth != null
         && get(/databases/$(database)/documents/scheduleRoles/$(request.auth.uid)).data.role == role;
+    }
+
+    match /scheduleRoles/{uid} {
+      allow read, write: if false;
     }
 
     // The collector owns the source fields. Operator edits will live separately.

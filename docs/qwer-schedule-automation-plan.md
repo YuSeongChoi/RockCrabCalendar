@@ -62,12 +62,14 @@ npx --yes firebase-tools emulators:exec --only auth,firestore --project demo-roc
 
 ## 5. 예약 저장 활성화 순서
 
-1. 운영 Firestore 규칙을 확인해 데모에서 검증한 후보 컬렉션 규칙을 기존 규칙에 합친다. 운영 공용 쓰기 변경과 관리자 웹 연결은 별도로 검증한다.
+1. 운영 `(default)`에는 공개 일정 읽기만 허용하고 클라이언트 쓰기를 막는 기준 규칙(`firebase-local/schedules-read-only.rules`)을 게시했다. 자동화용 규칙(`firebase-local/firestore.rules`)은 이 공개 읽기를 유지하며, 등록된 관리자에게 승인과 같은 작업으로 신규 일정을 생성할 수 있는 권한만 추가한다. 배포 직전 운영 활성 규칙과 `scheduleRoles`의 기존 데이터를 확인한다. 문제가 생기면 기준 규칙으로 되돌리고 GitHub의 후보 저장 및 관리자 웹을 끈다.
 2. Firebase Authentication에 수집 전용 이메일 계정을 만들고 해당 UID의 `scheduleRoles/{uid}`에 `role: collector`를 관리 권한으로 등록한다. 운영자와 다른 계정으로 유지한다.
 3. GitHub 저장소 변수 `QWER_FIREBASE_PROJECT_ID`와 시크릿 `FIRECRAWL_API_KEY`, `QWER_FIREBASE_WEB_API_KEY`, `QWER_COLLECTOR_EMAIL`, `QWER_COLLECTOR_PASSWORD`를 설정한다.
 4. 워크플로를 기본 브랜치에 반영한 뒤 `QWER_COLLECTION_ENABLED=true`로 설정하고 수동 실행으로 요약을 확인한다. 이때 `QWER_CANDIDATE_STORAGE_ENABLED`는 비워 두어 Firestore 쓰기 없이 검증한다. 후보 쓰기 권한을 확인한 뒤에만 해당 변수를 `true`로 바꾼다. 저장이 일부 완료된 뒤 실패하면 실행 요약에서 건수를 확인하고 재실행한다. 같은 문서 ID로 다시 저장된다.
 5. 후보를 약 2주간 기존 수동 일정과 비교하고, 기존 앱과 관리자 권한이 유지되는 것을 확인한다. 운영 관리자 UID를 등록한 후 GitHub 저장소 변수 `QWER_ADMIN_FIREBASE_CONFIG`에 운영 Firebase 웹 앱의 `projectId`, `apiKey`, `appId`만 포함하는 JSON을 설정한다. Firebase 웹 설정은 브라우저에 공개되므로 비밀번호나 서비스 계정 키를 넣지 않는다.
 6. `QWER_ADMIN_ENABLED=true`로 설정하고 `pages` 워크플로를 수동 실행한다. 기존 GitHub Pages 주소의 `/admin/`에서 운영자 접속을 확인한다. 비인가 계정 접근이 차단되는 것을 확인한 뒤 실제 일정에 대해 승인하고 앱에서 표시를 확인한다. 관리자 웹 배포를 되돌리려면 해당 변수를 끄고 Pages를 다시 실행한다. 접근 권한은 Pages 노출 여부와 별개이므로 필요하면 Firebase에서도 관리자 역할을 해제한다.
+
+`scheduleRoles`는 앱이나 웹에서 읽거나 수정할 수 없다. 프로젝트 권한이 있는 운영자가 Firebase Authentication의 UID를 확인한 뒤 콘솔에서 역할을 등록한다. Firebase 콘솔에 로그인한 Google 계정과 관리자 웹의 Firebase Authentication 계정은 별개다. 계정 암호는 문서, 코드, 채팅에 남기지 않는다.
 
 수집 전용 로그인과 재실행을 포함한 로컬 검증 명령
 
