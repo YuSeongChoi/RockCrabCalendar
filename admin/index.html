@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>QWER 일정 검토 · RockCrabCalendar</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="./app-icon.png" alt="">RockCrabCalendar</div>
+      <button id="logout" type="button" hidden>로그아웃</button>
+    </div>
+  </header>
+  <main>
+    <h1>QWER 일정 검토</h1>
+    <p id="status" role="status"></p>
+    <form id="login" method="post">
+      <label>이메일<input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" disabled>로그인</button>
+    </form>
+    <section id="workspace" hidden>
+      <div class="toolbar">
+        <label>상태<select id="filter"><option value="pending">검토 대기</option><option value="held">보류</option><option value="published">발행 완료</option><option value="all">전체</option></select></label>
+        <button id="refresh" type="button">새로고침</button>
+      </div>
+      <div class="layout">
+        <section aria-label="수집 후보"><ul id="candidates"></ul></section>
+        <form id="review" hidden>
+          <h2>후보 검토</h2>
+          <p id="original"></p>
+          <p id="review-note" hidden></p>
+          <a id="source" target="_blank" rel="noopener noreferrer">수집 출처</a>
+          <label>행사명<input name="title" required maxlength="300"></label>
+          <div class="fields">
+            <label>현지 날짜<input name="localDate" type="date" min="2000-01-01" max="2099-12-31" required></label>
+            <label>시작 시각<input name="time" type="time"></label>
+          </div>
+          <label>시간대<input name="timeZone" placeholder="Asia/Seoul" maxlength="100"></label>
+          <label>장소<input name="place" maxlength="300"></label>
+          <label>카테고리<select name="category"><option>공연</option><option>팬사인회</option><option>시상식</option><option>기타</option></select></label>
+          <fieldset>
+            <legend>참여 멤버</legend>
+            <div class="actions">
+              <label><input name="member" type="checkbox" value="Q">쵸단</label>
+              <label><input name="member" type="checkbox" value="W">마젠타</label>
+              <label><input name="member" type="checkbox" value="E">히나</label>
+              <label><input name="member" type="checkbox" value="R">시연</label>
+            </div>
+          </fieldset>
+          <label>공식 출처<input name="sourceUrl" type="url" maxlength="1000"></label>
+          <div class="actions">
+            <button class="primary" name="state" value="pending">검토 대기로 저장</button>
+            <button name="state" value="held">보류</button>
+            <button name="state" value="published">승인 및 발행</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <noscript>일정 검토에는 JavaScript가 필요합니다.</noscript>
+  </main>
+</body>
+</html>

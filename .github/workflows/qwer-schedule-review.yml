@@ -1,0 +1,37 @@
+name: QWER Schedule Review
+
+"on":
+  schedule:
+    - cron: '17 0 * * *' # 09:17 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwer-schedule-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test schedule parser
+        run: python3 -B -m unittest discover -s scripts -p 'test_qwer_schedule_review.py'
+      - name: Build review summary
+        if: vars.QWER_COLLECTION_ENABLED == 'true'
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: python3 -B scripts/qwer_schedule_review.py --json-output "$RUNNER_TEMP/qwer-candidates.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Store private candidates
+        if: vars.QWER_COLLECTION_ENABLED == 'true' && vars.QWER_CANDIDATE_STORAGE_ENABLED == 'true'
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.QWER_FIREBASE_PROJECT_ID }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.QWER_FIREBASE_WEB_API_KEY }}
+          QWER_COLLECTOR_EMAIL: ${{ secrets.QWER_COLLECTOR_EMAIL }}
+          QWER_COLLECTOR_PASSWORD: ${{ secrets.QWER_COLLECTOR_PASSWORD }}
+        run: python3 -B scripts/store_qwer_candidates.py "$RUNNER_TEMP/qwer-candidates.json" >> "$GITHUB_STEP_SUMMARY" 2>&1
