@@ -61,6 +61,11 @@ service cloud.firestore {
       return /databases/$(database)/documents/schedules/$(candidateId);
     }
 
+    function canAutoPublish() {
+      return hasRole('publisher')
+        && get(/databases/$(database)/documents/scheduleAutomation/publication).data.enabled == true;
+    }
+
     function matchesApproval(data, approval) {
       let fields = ['title', 'date', 'time', 'isAllDay', 'timeStatus', 'place', 'category', 'members', 'shouldNotify'];
       return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['startTime']))
@@ -84,12 +89,19 @@ service cloud.firestore {
         && (request.resource.data.state != 'published' || (
           !exists(publicPath(candidateId)) && existsAfter(publicPath(candidateId))
         ));
+      allow create: if canAutoPublish()
+        && exists(/databases/$(database)/documents/scheduleCandidates/$(candidateId))
+        && validReview(request.resource.data)
+        && request.resource.data.state == 'published'
+        && request.resource.data.category == '공연'
+        && !exists(publicPath(candidateId)) && existsAfter(publicPath(candidateId));
     }
 
     match /schedules/{scheduleId} {
       // Released iOS builds query this collection without Firebase sign-in.
       allow read: if true;
-      allow create: if hasRole('operator')
+      allow create: if (hasRole('operator')
+          || (canAutoPublish() && !exists(/databases/$(database)/documents/scheduleReviews/$(scheduleId))))
         && exists(/databases/$(database)/documents/scheduleCandidates/$(scheduleId))
         && matchesApproval(request.resource.data,
           getAfter(/databases/$(database)/documents/scheduleReviews/$(scheduleId)).data);

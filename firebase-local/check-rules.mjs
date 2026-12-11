@@ -125,6 +125,29 @@ assert.equal(await commit(admin, approval, publicWrite), 200);
 assert.equal(await request('/' + publishedPath, null), 200);
 assert.equal(await commit(admin, approval, publicWrite), 403);
 assert.equal(await review(admin), 403);
+const publisher = token('publisher-fixture');
+const autoId = 'c'.repeat(64);
+const autoCandidate = 'scheduleCandidates/' + autoId;
+const autoReview = 'scheduleReviews/' + autoId;
+const autoSchedule = 'schedules/' + autoId;
+assert.equal(await put('scheduleRoles/publisher-fixture', 'owner', { role: string('publisher') }), 200);
+assert.equal(await put(autoCandidate, publisher, fields), 403);
+assert.equal(await commit(collector, {
+  update: { name: ref(autoCandidate), fields },
+  updateTransforms: [{ fieldPath: 'collectedAt', setToServerValue: 'REQUEST_TIME' }],
+}), 200);
+const autoApproval = reviewWrite('published', 'publisher-fixture');
+autoApproval.update.name = ref(autoReview);
+const autoWrite = { update: { ...publicWrite.update, name: ref(autoSchedule) } };
+assert.equal(await commit(publisher, autoApproval, autoWrite), 403, 'switch is off by default');
+assert.equal(await put('scheduleAutomation/publication', publisher, { enabled: { booleanValue: true } }), 403);
+assert.equal(await put('scheduleAutomation/publication', 'owner', { enabled: { booleanValue: true } }), 200);
+assert.equal(await commit(collector, autoApproval, autoWrite), 403);
+assert.equal(await commit(publisher, autoWrite), 403, 'approval required in the same transaction');
+assert.equal(await commit(publisher, autoApproval, autoWrite), 200);
+assert.equal(await request('/' + autoSchedule, null), 200);
+assert.equal(await commit(publisher, autoApproval, autoWrite), 403, 'repeat cannot overwrite or duplicate');
+assert.equal(await request('/' + autoSchedule, publisher, 'DELETE'), 403);
 if (process.argv.includes('--collector')) {
   assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, '127.0.0.1:9099');
   const email = 'collector-test@example.test';
@@ -159,7 +182,7 @@ if (process.argv.includes('--collector')) {
       assert.equal(response.status, 200);
       return response.json();
     };
-    assert.equal((await read('scheduleCandidates')).documents.length, 2);
+    assert.equal((await read('scheduleCandidates')).documents.length, 3);
     const candidate = (await read(path)).fields;
     assert.equal(candidate.place.stringValue, 'Updated venue');
     assert.equal(candidate.reviewNote.stringValue, '시작 시각 확인');

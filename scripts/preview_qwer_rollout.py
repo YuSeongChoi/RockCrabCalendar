@@ -3,10 +3,12 @@
 import argparse
 import json
 from collections import Counter
-from datetime import date, datetime
+from datetime import date, datetime, time, timezone
+from hashlib import sha256
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from qwer_schedule_review import KST, TOUR_TITLE, normalized, title_key
+from qwer_schedule_review import KST, SOURCE, TOUR_TITLE, normalized, title_key
 
 
 def corroborated_tour_date(event, row, keys, key, place):
@@ -44,10 +46,10 @@ def preview(candidates, public, today):
         elif any(title_key(event["title"]) == key and not corroborated_tour_date(event, row, keys, key, place)
                  for event in public):
             result = ("hold", "기존 일정과 날짜 변경 또는 추가 회차 확인")
-        elif row.get("timeStatus") != "unspecified":
+        elif row.get("timeStatus") not in {"unspecified", "timed"}:
             result = ("hold", "시작 시각이 미정인지, 수집에서 빠졌는지 확인")
         else:
-            result = ("add", "명확한 신규 일정, 시작 시각 명시적 미정")
+            result = ("add", "명확한 신규 일정")
         results.append({"day": day, "title": title, "decision": result[0], "reason": result[1]})
     return results
 
@@ -67,18 +69,94 @@ def public_events(payload):
     return events
 
 
+def publication_plan(candidates, public, today, reviews):
+    """Build a dry-run plan. Never publish or provision credentials."""
+    if not isinstance(reviews, dict):
+        raise ValueError("검토 상태를 확인하지 못했습니다.")
+    decisions = preview(candidates, public, today)
+    results = []
+    used = set()
+    for row, decision in zip(candidates, decisions, strict=True):
+        identifier = row["id"]
+        prior = reviews.get(identifier, {}).get("state")
+        if prior == "published":
+            decision = {**decision, "decision": "skip", "reason": "이미 발행됨"}
+        elif prior in {"held", "pending"}:
+            decision = {**decision, "decision": "hold", "reason": "관리자 검토 기록 유지"}
+        if decision["decision"] != "add":
+            results.append({"id": identifier, **decision})
+            continue
+
+        members = row.get("members")
+        key = "\n".join((SOURCE, row["localDate"], title_key(row["title"]) or row["title"]))
+        expected_id = sha256(key.encode()).hexdigest()
+        if row.get("sourceUrl") != SOURCE or identifier != expected_id:
+            reason = "수집 출처 또는 후보 ID 확인"
+        elif (not isinstance(members, list) or not members
+              or any(member not in ("Q", "W", "E", "R") for member in members)
+              or len(set(members)) != len(members)):
+            reason = "참여 멤버 확인"
+        elif row.get("namedTourStop") is not True or not TOUR_TITLE.match(row["title"]):
+            reason = "실제 QWER 출연 회차 확인"
+        elif row["localDate"] <= today.isoformat() or not 0 < len(row["title"]) <= 300 or len(row["place"]) > 300:
+            reason = "행사 날짜 또는 입력 범위 확인"
+        elif identifier in used:
+            reason = "같은 후보 ID 중복"
+        else:
+            local = date.fromisoformat(row["localDate"])
+            start = None
+            if row["timeStatus"] == "timed":
+                try:
+                    wall = datetime.combine(local, time.fromisoformat(row["localTime"]))
+                    zone = ZoneInfo(row["timeZone"])
+                    instants = {wall.replace(tzinfo=zone, fold=fold).astimezone(timezone.utc) for fold in (0, 1)}
+                    valid = [value for value in instants if value.astimezone(zone).replace(tzinfo=None) == wall]
+                    if len(valid) != 1:
+                        raise ValueError("ambiguous local time")
+                    start, = valid
+                except (ValueError, KeyError, ZoneInfoNotFoundError):
+                    results.append({"id": identifier, **decision, "decision": "hold", "reason": "시작 시각 또는 시간대 확인"})
+                    continue
+            korean = start.astimezone(KST) if start else None
+            used.add(identifier)
+            instant = datetime.combine(korean.date() if korean else local, time.min, KST)
+            if instant.date().isoformat() != row["localDate"]:
+                duplicate_results = preview([{**row, "localDate": instant.date().isoformat()}], public, today)
+                if duplicate_results[0]["decision"] != "add":
+                    results.append({"id": identifier, **duplicate_results[0]})
+                    continue
+            results.append({"id": identifier, **decision, "publicFields": {
+                "title": row["title"], "date": instant.isoformat(), "time": korean.strftime("%H:%M") if korean else "",
+                "timeStatus": row["timeStatus"], "place": row["place"], "category": "공연",
+                **({"startTime": start.isoformat()} if start else {}),
+                "members": members, "isAllDay": False, "shouldNotify": False,
+            }})
+            continue
+        results.append({"id": identifier, **decision, "decision": "hold", "reason": reason})
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidates", type=Path)
     parser.add_argument("public", type=Path)
     parser.add_argument("--today", type=date.fromisoformat, default=datetime.now(KST).date())
     parser.add_argument("--review-output", type=Path, help="Write only non-duplicate candidates for manual review")
+    parser.add_argument("--publication-plan", action="store_true", help="Preview publication payloads; does not write")
+    parser.add_argument("--reviews", type=Path, help="Local JSON mapping candidate IDs to saved review states")
     args = parser.parse_args()
     candidates = json.loads(args.candidates.read_text(encoding="utf-8"))
     published = json.loads(args.public.read_text(encoding="utf-8"))
     if candidates.get("schemaVersion") != 1:
         raise ValueError("지원하지 않는 후보 형식입니다.")
     rows = candidates["candidates"]
+    if args.publication_plan:
+        if args.review_output or not args.reviews:
+            parser.error("--publication-plan requires --reviews and cannot use --review-output")
+        reviews = json.loads(args.reviews.read_text(encoding="utf-8"))
+        print(json.dumps(publication_plan(rows, public_events(published), args.today, reviews),
+                         ensure_ascii=False, indent=2))
+        return
     results = preview(rows, public_events(published), args.today)
     if args.review_output:
         kept = []
