@@ -99,6 +99,15 @@ npx --yes firebase-tools emulators:exec --only auth,firestore --project demo-roc
 
 ## 참고
 
+### 검토 및 예약 상태 메일
+
+- 새 후보 또는 검토 사유가 달라진 후보가 있으면 운영자 한 명에게 건수와 관리자 웹 링크를 보낸다. 동일한 사유는 다시 보내지 않는다. 최초 성공 실행은 비교 이력이 없으므로 현재 후보가 새 후보로 집계된다. 최근 확인한 후보 최대 500건의 해시만 보관한다.
+- 별도 Google Apps Script 시간 트리거가 15분마다 GitHub를 확인한다. 10:18 KST 이후 오늘의 `schedule` 실행만 인정하고 수동 실행은 제외한다. 실패·취소, 11:00 이후 기록 없음 또는 미완료, 보고서 조회 오류를 각각 하루 한 번 알린다. 늦게 성공하면 후보 변경을 이어서 확인한다.
+- 성공적으로 비공개 저장한 예약 실행은 후보 ID와 사유 해시만 담은 소형 아티팩트를 하루 보관한다. 공개 저장소 아티팩트에 후보 본문, 주소, 이메일, Firebase 자료를 넣지 않는다. Apps Script는 GitHub 읽기만 하며 수집 API 호출이나 Firestore 쓰기를 하지 않는다.
+- 설치: 운영자의 비공개 Apps Script 프로젝트에 `scripts/qwer_review_mail.gs`를 추가한다. 스크립트 속성에 저장소 한정 GitHub 세분화 토큰(`Actions: read`)을 `QWER_GITHUB_TOKEN`으로, 받는 주소 한 개를 `QWER_ALERT_EMAIL`로 저장한다. 키나 주소는 저장소에 커밋하지 않는다.
+- 테스트 순서: 아티팩트 워크플로를 먼저 반영한 뒤 `previewQwerMail`로 이벤트와 아티팩트 조회를 확인한다. 이 함수는 메일을 보내거나 중복 상태를 변경하지 않는다. 그 후에만 `QWER_MAIL_ENABLED=true`를 지정하고 운영자가 `installQwerTrigger`를 실행해 발송과 트리거 권한을 승인한다. 정지는 속성을 끄거나 트리거를 삭제한다. 운영 자동 발행과는 독립적이다.
+- [Apps Script 할당량](https://developers.google.com/apps-script/guides/services/quotas)과 [시간 트리거](https://developers.google.com/apps-script/guides/triggers/installable#time-driven_triggers)를 사용한다. MailApp 잔여 할당량이 없으면 유료 발송으로 전환하지 않는다.
+
 - [나무위키 QWER 공연 및 행사](https://namu.wiki/w/QWER/공연%20및%20행사), [문서 라이선스](https://creativecommons.org/licenses/by-nc-sa/2.0/kr/)
 - [QWER 공식 Weverse 공지](https://weverse.io/qwer/notice), [네이버 공식 카페 일정](https://cafe.naver.com/f-e/cafes/30157532/menus/130)
 - [Firecrawl 무료 플랜](https://www.firecrawl.dev/pricing), [GitHub Actions 요금](https://docs.github.com/en/actions/concepts/billing-and-usage), [예약 실행 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)

@@ -4,9 +4,26 @@ import argparse
 import json
 from collections import Counter
 from datetime import date, datetime
+from hashlib import sha256
 from pathlib import Path
+import re
 
 from qwer_schedule_review import KST, TOUR_TITLE, normalized, title_key
+
+
+def notification_status(review):
+    rows = review["candidates"]
+    if review.get("schemaVersion") != 1 or len(rows) > 100:
+        raise ValueError("Invalid review notification input")
+    fingerprints = {}
+    for row in rows:
+        key = row["id"]
+        reasons = row["reviewReasons"]
+        if not re.fullmatch(r"[a-f0-9]{64}", key) or key in fingerprints:
+            raise ValueError("Invalid or duplicate candidate ID")
+        fingerprint = json.dumps(sorted(set(reasons)), ensure_ascii=False, separators=(",", ":"))
+        fingerprints[key] = sha256(fingerprint.encode("utf-8")).hexdigest()
+    return {"schemaVersion": 1, "fingerprints": fingerprints}
 
 
 def corroborated_tour_date(event, row, keys, key, place):
@@ -73,11 +90,14 @@ def main():
     parser.add_argument("public", type=Path)
     parser.add_argument("--today", type=date.fromisoformat, default=datetime.now(KST).date())
     parser.add_argument("--review-output", type=Path, help="Write only non-duplicate candidates for manual review")
+    parser.add_argument("--notification-output", type=Path, help="Write only hashed review identifiers and reasons")
     args = parser.parse_args()
     candidates = json.loads(args.candidates.read_text(encoding="utf-8"))
     published = json.loads(args.public.read_text(encoding="utf-8"))
     if candidates.get("schemaVersion") != 1:
         raise ValueError("지원하지 않는 후보 형식입니다.")
+    if args.notification_output and not args.review_output:
+        parser.error("--notification-output requires --review-output")
     rows = candidates["candidates"]
     results = preview(rows, public_events(published), args.today)
     if args.review_output:
@@ -85,7 +105,10 @@ def main():
         for row, result in zip(rows, results, strict=True):
             if result["decision"] != "skip":
                 kept.append({**row, "reviewReasons": [result["reason"], *row.get("reviewReasons", [])]})
-        args.review_output.write_text(json.dumps({**candidates, "candidates": kept}, ensure_ascii=False), encoding="utf-8")
+        result = {**candidates, "candidates": kept}
+        args.review_output.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+        if args.notification_output:
+            args.notification_output.write_text(json.dumps(notification_status(result)), encoding="utf-8")
         counts = Counter(result["decision"] for result in results)
         print(f"공개 일정 대조: 중복·지난 일정 제외 {counts['skip']}건, 수동 검토 {len(kept)}건.")
     else:
