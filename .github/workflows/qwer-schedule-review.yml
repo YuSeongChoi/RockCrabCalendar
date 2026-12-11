@@ -30,6 +30,7 @@ jobs:
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
         run: python3 -B scripts/qwer_schedule_review.py --json-output "$RUNNER_TEMP/qwer-candidates.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Store private candidates
+        id: store
         if: vars.QWER_COLLECTION_ENABLED == 'true' && vars.QWER_CANDIDATE_STORAGE_ENABLED == 'true'
         env:
           FIREBASE_PROJECT_ID: ${{ vars.QWER_FIREBASE_PROJECT_ID }}
@@ -41,5 +42,13 @@ jobs:
             exit 1
           fi
           curl -fsS --max-time 20 "https://firestore.googleapis.com/v1/projects/$FIREBASE_PROJECT_ID/databases/(default)/documents/schedules?pageSize=500" -o "$RUNNER_TEMP/qwer-public.json"
-          python3 -B scripts/preview_qwer_rollout.py "$RUNNER_TEMP/qwer-candidates.json" "$RUNNER_TEMP/qwer-public.json" --review-output "$RUNNER_TEMP/qwer-review.json" >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/preview_qwer_rollout.py "$RUNNER_TEMP/qwer-candidates.json" "$RUNNER_TEMP/qwer-public.json" --review-output "$RUNNER_TEMP/qwer-review.json" --notification-output "$RUNNER_TEMP/qwer-notification.json" >> "$GITHUB_STEP_SUMMARY"
           python3 -B scripts/store_qwer_candidates.py "$RUNNER_TEMP/qwer-review.json" >> "$GITHUB_STEP_SUMMARY" 2>&1
+      - name: Upload review notification fingerprints
+        if: steps.store.outcome == 'success' && github.event_name == 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwer-notification
+          path: ${{ runner.temp }}/qwer-notification.json
+          retention-days: 1
+          if-no-files-found: error

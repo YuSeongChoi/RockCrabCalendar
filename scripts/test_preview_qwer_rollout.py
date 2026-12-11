@@ -1,10 +1,20 @@
 import unittest
 from datetime import date
 
-from preview_qwer_rollout import preview, public_events
+from preview_qwer_rollout import notification_status, preview, public_events
 
 
 class RolloutPreviewTests(unittest.TestCase):
+    def test_notification_fingerprints_hide_content_and_ignore_reason_order(self):
+        key = "a" * 64
+        rows = {"schemaVersion": 1, "candidates": [{"id": key, "title": "Private", "reviewReasons": ["A", "B"]}]}
+        original = notification_status(rows)
+        rows["candidates"][0]["reviewReasons"] = ["B", "A", "A"]
+        self.assertEqual(notification_status(rows), original)
+        rows["candidates"][0]["reviewReasons"] = ["C"]
+        self.assertNotEqual(notification_status(rows), original)
+        self.assertEqual(set(original), {"schemaVersion", "fingerprints"})
+
     def test_singapore_two_dates_are_distinct(self):
         published_title = "QWER 2nd TOUR ROCKATION SINGAPORE"
         title = "QWER 2nd TOUR <ROCKATION : ROCKET LAUNCH!!> SINGAPORE"
