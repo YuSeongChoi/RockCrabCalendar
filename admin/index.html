@@ -53,8 +53,9 @@
               <label><input name="member" type="checkbox" value="R">시연</label>
             </div>
           </fieldset>
-          <label>공식 출처<input name="sourceUrl" type="url" maxlength="1000"></label>
+          <label>공식 출처 (선택)<input name="sourceUrl" type="url" maxlength="1000"></label>
           <label><input name="officialVerified" type="checkbox">공식 공지에서 행사명·출연일·시각·장소 확인</label>
+          <p id="review-status" role="status" hidden></p>
           <div class="actions">
             <button class="primary" name="state" value="pending">검토 대기로 저장</button>
             <button name="state" value="held">보류</button>

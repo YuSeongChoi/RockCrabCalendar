@@ -6,6 +6,11 @@ const login = $('login');
 const googleLogin = $('google-login');
 const review = $('review');
 const report = message => { $('status').textContent = message; };
+function reportReview(message = '') {
+  const status = $('review-status');
+  status.hidden = !message;
+  status.textContent = message;
+}
 const fields = ['title', 'localDate', 'time', 'timeZone', 'place', 'sourceUrl'];
 const labels = { pending: '검토 대기', held: '보류', published: '발행 완료' };
 
@@ -32,6 +37,7 @@ async function start() {
   let saving = false;
 
   function select(record) {
+    reportReview();
     selected = record;
     review.hidden = !record;
     if (record) {
@@ -160,8 +166,13 @@ async function start() {
   $('refresh').addEventListener('click', refresh);
   $('filter').addEventListener('change', () => select(null));
   review.addEventListener('input', event => {
+    reportReview();
     if (event.target !== review.elements.officialVerified) review.elements.officialVerified.checked = false;
   });
+  review.addEventListener('invalid', event => {
+    const label = event.target.labels?.[0]?.textContent.trim();
+    reportReview(label ? `${label} 입력을 확인해 주세요.` : '입력값을 확인해 주세요.');
+  }, true);
 
   review.addEventListener('submit', async event => {
     event.preventDefault();
@@ -173,8 +184,13 @@ async function start() {
     data.members = new FormData(review).getAll('member');
     data.state = event.submitter.value;
     if (review.elements.officialVerified.checked) data.officialVerified = true;
+    if (data.state === 'published' && !data.members.length) {
+      reportReview('참여 멤버를 한 명 이상 선택해야 발행할 수 있습니다.');
+      review.querySelector('[name="member"]').focus();
+      return;
+    }
     if (!data.title || (data.sourceUrl && !data.sourceUrl.startsWith('https://'))) {
-      report('행사명과 HTTPS 공식 출처 주소를 확인해 주세요.');
+      reportReview('행사명과 HTTPS 공식 출처 주소를 확인해 주세요.');
       return;
     }
     if (data.time || data.timeZone) {
@@ -182,11 +198,12 @@ async function start() {
         if (!data.timeZone) throw new Error('missing zone');
         new Intl.DateTimeFormat('ko', { timeZone: data.timeZone });
       } catch {
-        report('유효한 시간대를 입력해 주세요. 예: Asia/Seoul');
+        reportReview('유효한 시간대를 입력해 주세요. 예: Asia/Seoul');
         return;
       }
     }
     saving = true;
+    reportReview(data.state === 'published' ? '공개 일정에 발행하는 중입니다.' : '검토 내용을 저장하는 중입니다.');
     for (const control of [...review.elements, $('filter'), $('refresh')]) control.disabled = true;
     render();
     try {
@@ -217,7 +234,7 @@ async function start() {
       select(null);
       report(data.state === 'held' ? '보류했습니다.' : '검토 내용을 저장했습니다.');
     } catch (error) {
-      if (uid === auth.currentUser?.uid) report(error.code
+      if (uid === auth.currentUser?.uid) reportReview(error.code
         ? '저장하지 못했습니다. 입력값과 권한을 확인해 주세요.' : error.message);
     } finally {
       saving = false;

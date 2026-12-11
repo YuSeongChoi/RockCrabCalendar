@@ -84,7 +84,7 @@ const reviewPath = 'scheduleReviews/' + 'a'.repeat(64);
 const reviewWrite = (state, approver) => ({
     update: { name: ref(reviewPath), fields: {
       title: string('Edited'), localDate: string('2027-01-02'), time: string('19:00'),
-      timeZone: string('Asia/Seoul'), place: string('New venue'), sourceUrl: string('https://example.org'),
+      timeZone: string('Asia/Seoul'), place: string('New venue'), sourceUrl: string(''),
       state: string(state), category: string('공연'), members: { arrayValue: { values: [string('Q')] } },
       ...(approver ? { approvedBy: string(approver) } : {}),
     } },
@@ -105,7 +105,7 @@ const publicWrite = { update: { name: ref(publishedPath), fields: {
   startTime: { timestampValue: '2027-01-02T10:00:00Z' }, time: string('19:00'),
   place: string('New venue'), category: string('공연'), members: { arrayValue: { values: [string('Q')] } },
   isAllDay: { booleanValue: false }, shouldNotify: { booleanValue: false },
-  timeStatus: string('timed'), sourceUrl: string('https://example.org'),
+  timeStatus: string('timed'),
 } } };
 const approval = reviewWrite('published', 'operator-fixture');
 assert.equal(await commit(admin, approval), 403);
@@ -114,6 +114,9 @@ assert.equal(await commit(null, approval, publicWrite), 403);
 assert.equal(await commit(reader, approval, publicWrite), 403);
 assert.equal(await commit(googleReader, approval, publicWrite), 403);
 assert.equal(await commit(collector, approval, publicWrite), 403);
+assert.equal(await commit(admin, approval, {
+  update: { ...publicWrite.update, fields: { ...publicWrite.update.fields, sourceUrl: fields.sourceUrl } },
+}), 403);
 assert.equal(await commit(admin, approval, {
   update: { ...publicWrite.update, fields: { ...publicWrite.update.fields, title: string('Different') } },
 }), 403);
