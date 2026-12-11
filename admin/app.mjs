@@ -1,4 +1,4 @@
-import { legacyDocumentId, previewPublication, publicationFields } from './publication.mjs';
+import { isExistingCandidate, legacyDocumentId, previewPublication, publicationFields } from './publication.mjs';
 
 const sdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const $ = id => document.getElementById(id);
@@ -80,7 +80,8 @@ async function start() {
       button.setAttribute('aria-pressed', String(selected?.id === record.id));
       button.textContent = record.review?.title ?? record.original.title;
       detail.textContent = [record.review?.localDate || record.original.localDate || record.original.sourceDateText || '날짜 미정',
-        previewPublication(record, existingSchedules) || '자동 발행 미리보기'].join(' / ');
+        (!record.review && record.original.reviewNote?.split(' / ')[0])
+          || previewPublication(record, existingSchedules) || '자동 발행 미리보기'].join(' / ');
       button.append(detail);
       button.addEventListener('click', () => select(record));
       item.append(button);
@@ -109,16 +110,18 @@ async function start() {
         dbSdk.getDocsFromServer(dbSdk.collection(db, 'scheduleReviews')),
       ]);
       if (version !== generation || uid !== auth.currentUser?.uid) return;
-      const published = await dbSdk.getDocsFromServer(dbSdk.collection(db, 'schedules')).catch(() => null);
+      const published = await dbSdk.getDocsFromServer(dbSdk.query(dbSdk.collection(db, 'schedules'),
+        dbSdk.limit(501))).catch(() => null);
       if (version !== generation || uid !== auth.currentUser?.uid) return;
-      existingSchedules = published?.docs.map(entry => {
+      existingSchedules = published && published.size <= 500 ? published.docs.map(entry => {
         const data = entry.data();
         return { id: entry.id, title: data.title, place: data.place, date: data.date?.toDate?.() };
-      }) ?? null;
+      }) : null;
       const byId = new Map(drafts.docs.map(entry => [entry.id, entry.data()]));
       records = source.docs.map(entry => ({
         id: entry.id, original: entry.data(), review: byId.get(entry.id),
-      })).sort((a, b) => (a.original.localDate ?? '').localeCompare(b.original.localDate ?? ''));
+      })).filter(record => !isExistingCandidate(record, existingSchedules))
+        .sort((a, b) => (a.original.localDate ?? '').localeCompare(b.original.localDate ?? ''));
       $('workspace').hidden = false;
       report(`후보 ${records.length}건`);
       render();
