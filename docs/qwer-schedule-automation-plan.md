@@ -99,7 +99,8 @@ npx --yes firebase-tools emulators:exec --only auth,firestore --project demo-roc
 
 ## 참고
 
-- 자동 발행 검증은 `scripts/preview_qwer_rollout.py 후보.json 공개일정.json --publication-plan --reviews 검토상태.json`으로 실행한다. 공개 일정 JSON은 Firestore REST 목록 형식이며, 검토 상태는 후보 ID를 키로 한 객체다. 이 명령은 공개 필드의 초안을 출력할 뿐 쓰기 요청을 하지 않는다. 첫 구현은 날짜·장소·멤버가 명시된 월드 투어에서 시작 시각이 명시적으로 미정인 경우만 대상으로 한다. 시각이 누락됐거나 일반 행사, 기존 관리자 검토 기록은 수동 검토에 남긴다.
+- 자동 발행 검증은 `scripts/preview_qwer_rollout.py 후보.json 공개일정.json --publication-plan --reviews 검토상태.json`으로 실행한다. 공개 일정 JSON은 Firestore REST 목록 형식이며, 검토 상태는 후보 ID를 키로 한 객체다. 이 명령은 쓰기 요청을 하지 않는다. 대상은 날짜·장소·멤버가 명시되고, 시작 시각과 시간대가 명확하거나 시각이 명시적으로 미정인 월드 투어다. 정보 누락, 일반 행사, 기존 관리자 검토 기록은 수동 검토에 남긴다.
+- 별도 `publisher` 역할과 기본 차단 스위치 `scheduleAutomation/publication`은 에뮬레이터로만 검증한다. 수집 계정은 공개 일정을 쓸 수 없고, 발행 역할은 후보를 저장하거나 기존 공개 일정을 수정·삭제할 수 없다. 운영에 연결하기 전에는 자동화가 읽은 후보와 기존 검토 기록을 재확인하고 발행 요청을 만드는 단계가 필요하다.
 
 - [나무위키 QWER 공연 및 행사](https://namu.wiki/w/QWER/공연%20및%20행사), [문서 라이선스](https://creativecommons.org/licenses/by-nc-sa/2.0/kr/)
 - [QWER 공식 Weverse 공지](https://weverse.io/qwer/notice), [네이버 공식 카페 일정](https://cafe.naver.com/f-e/cafes/30157532/menus/130)

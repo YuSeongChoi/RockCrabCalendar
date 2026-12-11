@@ -30,6 +30,23 @@ class RolloutPreviewTests(unittest.TestCase):
                          ["skip", "skip", "hold"])
         self.assertEqual(publication_plan(rows, [], now.date(), {rows[0]["id"]: {"state": "held"}})[0]["decision"], "hold")
 
+    def test_confirmed_time_requires_zone_and_converts_to_korean_clock(self):
+        markdown = """
+| QWER 2nd TOUR <ROCKATION> |
+| 날짜 | 국가 및 도시 | 장소 | 시작 시각 | 참여 멤버 |
+| 2027년 |
+| 1월 8일 | 싱가포르 | 공연장 A | 19:00 (Asia/Singapore) | 전원 |
+| 1월 9일 | 홍콩 | 공연장 B | 19:00 | 전원 |
+"""
+        now = datetime(2026, 12, 11, tzinfo=KST)
+        events, _ = parse_events(markdown)
+        rows = build_candidates(events, [], now)
+        timed, unknown = publication_plan(rows, [], now.date(), {})
+        self.assertEqual(timed["decision"], "add")
+        self.assertEqual(timed["publicFields"]["time"], "20:00")
+        self.assertEqual(timed["publicFields"]["startTime"], "2027-01-08T11:00:00+00:00")
+        self.assertEqual(unknown["decision"], "hold")
+
     def test_singapore_two_dates_are_distinct(self):
         published_title = "QWER 2nd TOUR ROCKATION SINGAPORE"
         title = "QWER 2nd TOUR <ROCKATION : ROCKET LAUNCH!!> SINGAPORE"

@@ -3,9 +3,10 @@
 import argparse
 import json
 from collections import Counter
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
 from hashlib import sha256
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from qwer_schedule_review import KST, SOURCE, TOUR_TITLE, normalized, title_key
 
@@ -45,10 +46,10 @@ def preview(candidates, public, today):
         elif any(title_key(event["title"]) == key and not corroborated_tour_date(event, row, keys, key, place)
                  for event in public):
             result = ("hold", "기존 일정과 날짜 변경 또는 추가 회차 확인")
-        elif row.get("timeStatus") != "unspecified":
+        elif row.get("timeStatus") not in {"unspecified", "timed"}:
             result = ("hold", "시작 시각이 미정인지, 수집에서 빠졌는지 확인")
         else:
-            result = ("add", "명확한 신규 일정, 시작 시각 명시적 미정")
+            result = ("add", "명확한 신규 일정")
         results.append({"day": day, "title": title, "decision": result[0], "reason": result[1]})
     return results
 
@@ -102,11 +103,32 @@ def publication_plan(candidates, public, today, reviews):
         elif identifier in used:
             reason = "같은 후보 ID 중복"
         else:
+            local = date.fromisoformat(row["localDate"])
+            start = None
+            if row["timeStatus"] == "timed":
+                try:
+                    wall = datetime.combine(local, time.fromisoformat(row["localTime"]))
+                    zone = ZoneInfo(row["timeZone"])
+                    instants = {wall.replace(tzinfo=zone, fold=fold).astimezone(timezone.utc) for fold in (0, 1)}
+                    valid = [value for value in instants if value.astimezone(zone).replace(tzinfo=None) == wall]
+                    if len(valid) != 1:
+                        raise ValueError("ambiguous local time")
+                    start, = valid
+                except (ValueError, KeyError, ZoneInfoNotFoundError):
+                    results.append({"id": identifier, **decision, "decision": "hold", "reason": "시작 시각 또는 시간대 확인"})
+                    continue
+            korean = start.astimezone(KST) if start else None
             used.add(identifier)
-            instant = datetime.combine(date.fromisoformat(row["localDate"]), time.min, KST)
+            instant = datetime.combine(korean.date() if korean else local, time.min, KST)
+            if instant.date().isoformat() != row["localDate"]:
+                duplicate_results = preview([{**row, "localDate": instant.date().isoformat()}], public, today)
+                if duplicate_results[0]["decision"] != "add":
+                    results.append({"id": identifier, **duplicate_results[0]})
+                    continue
             results.append({"id": identifier, **decision, "publicFields": {
-                "title": row["title"], "date": instant.isoformat(), "time": "",
-                "timeStatus": "unspecified", "place": row["place"], "category": "공연",
+                "title": row["title"], "date": instant.isoformat(), "time": korean.strftime("%H:%M") if korean else "",
+                "timeStatus": row["timeStatus"], "place": row["place"], "category": "공연",
+                **({"startTime": start.isoformat()} if start else {}),
                 "members": members, "isAllDay": False, "shouldNotify": False,
             }})
             continue

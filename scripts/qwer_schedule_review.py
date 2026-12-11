@@ -42,6 +42,7 @@ class Event:
     explicit_time_unknown: bool = False
     named_tour_stop: bool = False
     members: tuple[str, ...] = ()
+    confirmed_time: tuple[str, str] | None = None
 
 
 def fetch_markdown():
@@ -174,7 +175,14 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
         if len(days) > 1 and table == "event" and not note:
             note = "행사 기간 중 실제 출연일 확인"
         # Only treat a dedicated time field as evidence, not a blank or generic note.
-        explicit_unknown = any(index < len(cells) and cells[index] == "미정" for index in time_indices)
+        time_values = [cells[index] for index in time_indices if index < len(cells) and cells[index]]
+        explicit_unknown = time_values == ["미정"]
+        confirmed_time = None
+        if len(time_values) == 1 and len(days) == 1:
+            match = re.fullmatch(r"([01]\d|2[0-3]):([0-5]\d)\s*\(?(KST|UTC|Asia/[A-Za-z_]+)\)?", time_values[0])
+            if match:
+                hour, minute, zone = match.groups()
+                confirmed_time = (f"{hour}:{minute}", "Asia/Seoul" if zone == "KST" else zone)
         members = ()
         if member_index is not None and member_index < len(cells):
             value = cells[member_index]
@@ -184,7 +192,8 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
                 members = tuple(mapping.values())
             elif all(name in mapping for name in names):
                 members = tuple(dict.fromkeys(mapping[name] for name in names))
-        events.update(Event(title, day, place, note, explicit_unknown, table == "tour", members) for day in days)
+        events.update(Event(title, day, place, note, explicit_unknown, table == "tour", members, confirmed_time)
+                      for day in days)
     if not recognized_tables or not events:
         raise ValueError("나무위키 공연 표 형식 또는 날짜를 확인하세요.")
     return events, skipped
@@ -249,6 +258,8 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
             reasons.add("같은 날짜와 제목에 장소가 여러 개입니다.")
         place = next((row.place for row in observations if row.place), "") if len(places) == 1 else ""
         event = Event(event.title, event.day, place, event.note)
+        confirmed = {row.confirmed_time for row in rows}
+        timed = next(iter(confirmed)) if len(confirmed) == 1 else None
         candidates.append({
             "id": sha256(identifier.encode("utf-8")).hexdigest(),
             "sourceUrl": SOURCE,
@@ -258,7 +269,8 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
             "place": place or None,
             "classification": "확인 필요" if reasons else classify(event, baseline),
             "reviewReasons": sorted(reasons or {"시작 시각 확인"}),
-            "timeStatus": "unspecified" if all(row.explicit_time_unknown for row in rows) else "unverified",
+            "timeStatus": "timed" if timed else "unspecified" if all(row.explicit_time_unknown for row in rows) else "unverified",
+            **({"localTime": timed[0], "timeZone": timed[1]} if timed else {}),
             "namedTourStop": all(row.named_tour_stop for row in rows),
             "members": list(next(iter(rows)).members) if len({row.members for row in rows}) == 1 else [],
             "observations": [
