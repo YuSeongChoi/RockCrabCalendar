@@ -52,6 +52,19 @@ export async function legacyDocumentId(fields) {
 }
 
 const comparable = value => (value ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const scheduleTitle = value => comparable(value).replace(
+  /rockation(?:rocketlaunch)?(?:in)?(?=hongkong$|singapore$)/, 'rockation');
+
+export function isExistingCandidate(record, existing) {
+  if (record.review || !existing || !record.original.localDate || !record.original.place
+      || /취소|변경|연기|실제 출연일|여러 개|여러 회차/.test(record.original.reviewNote ?? '')) return false;
+  const original = record.original;
+  const place = comparable(original.place);
+  if (!place) return false;
+  return existing.filter(item => item.date && wallTime(clock(KST), item.date).slice(0, 10) === original.localDate
+    && scheduleTitle(item.title) === scheduleTitle(original.title)
+    && comparable(item.place) === place).length === 1;
+}
 
 export function previewPublication(record, existing) {
   const review = record.review;
