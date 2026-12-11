@@ -39,6 +39,9 @@ class Event:
     day: date
     place: str
     note: str
+    explicit_time_unknown: bool = False
+    named_tour_stop: bool = False
+    members: tuple[str, ...] = ()
 
 
 def fetch_markdown():
@@ -101,6 +104,8 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
     table = None
     series = ""
     recognized_tables = 0
+    time_indices = []
+    member_index = None
     events = set()
     skipped = 0
     for raw in markdown.splitlines():
@@ -130,6 +135,9 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
             continue
         if cells[0] == "날짜" and len(cells) >= 3:
             table = TABLE_HEADERS.get(tuple(cells[1:3]))
+            time_indices = [i for i, label in enumerate(cells[3:], 3)
+                            if label in {"시간", "시작 시각", "시작 시간", "공연 시간"}]
+            member_index = next((i for i, label in enumerate(cells[3:], 3) if label == "참여 멤버"), None)
             recognized_tables += table is not None
             continue
         if not table or len(cells) < 3 or not cells[1]:
@@ -165,7 +173,18 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
         ) else ""
         if len(days) > 1 and table == "event" and not note:
             note = "행사 기간 중 실제 출연일 확인"
-        events.update(Event(title, day, place, note) for day in days)
+        # Only treat a dedicated time field as evidence, not a blank or generic note.
+        explicit_unknown = any(index < len(cells) and cells[index] == "미정" for index in time_indices)
+        members = ()
+        if member_index is not None and member_index < len(cells):
+            value = cells[member_index]
+            mapping = {"쵸단": "Q", "마젠타": "W", "히나": "E", "시연": "R"}
+            names = re.split(r"\s*[,·]\s*", value)
+            if value == "전원":
+                members = tuple(mapping.values())
+            elif all(name in mapping for name in names):
+                members = tuple(dict.fromkeys(mapping[name] for name in names))
+        events.update(Event(title, day, place, note, explicit_unknown, table == "tour", members) for day in days)
     if not recognized_tables or not events:
         raise ValueError("나무위키 공연 표 형식 또는 날짜를 확인하세요.")
     return events, skipped
@@ -239,6 +258,9 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
             "place": place or None,
             "classification": "확인 필요" if reasons else classify(event, baseline),
             "reviewReasons": sorted(reasons or {"시작 시각 확인"}),
+            "timeStatus": "unspecified" if all(row.explicit_time_unknown for row in rows) else "unverified",
+            "namedTourStop": all(row.named_tour_stop for row in rows),
+            "members": list(next(iter(rows)).members) if len({row.members for row in rows}) == 1 else [],
             "observations": [
                 {"title": row.title, "place": row.place or None, "reviewReason": row.note or None}
                 for row in observations
