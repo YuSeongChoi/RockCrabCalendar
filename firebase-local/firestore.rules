@@ -53,7 +53,7 @@ service cloud.firestore {
         && data.members.toSet().size() == data.members.size()
         && (data.state in ['pending', 'held'] && !('approvedBy' in data)
           || data.state == 'published' && data.approvedBy == request.auth.uid
-            && data.sourceUrl != '' && data.members.size() > 0)
+            && data.members.size() > 0)
         && data.updatedAt == request.time;
     }
 
@@ -62,13 +62,13 @@ service cloud.firestore {
     }
 
     function matchesApproval(data, approval) {
-      let fields = ['title', 'date', 'time', 'isAllDay', 'timeStatus', 'place', 'category', 'members', 'shouldNotify', 'sourceUrl'];
+      let fields = ['title', 'date', 'time', 'isAllDay', 'timeStatus', 'place', 'category', 'members', 'shouldNotify'];
       return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['startTime']))
         && approval.state == 'published' && approval.updatedAt == request.time
         && approval.approvedBy == request.auth.uid
         && data.title == approval.title && data.place == approval.place
         && data.category == approval.category && data.members == approval.members
-        && data.sourceUrl == approval.sourceUrl && data.date is timestamp
+        && data.date is timestamp
         && data.isAllDay == false && data.shouldNotify == false
         && (approval.time == '' && data.timeStatus == 'unspecified' && data.time == '' && !('startTime' in data)
           || approval.time != '' && data.timeStatus == 'timed' && data.startTime is timestamp

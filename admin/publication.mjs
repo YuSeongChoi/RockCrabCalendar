@@ -14,8 +14,8 @@ export function publicationFields(review) {
       || !Number.isFinite(+day) || day.toISOString().slice(0, 10) !== review.localDate) {
     throw new Error('올바른 행사 날짜를 입력해 주세요.');
   }
-  if (!review.sourceUrl.startsWith('https://') || !review.members.length) {
-    throw new Error('발행 전에 공식 출처와 참여 멤버를 확인해 주세요.');
+  if (!review.members.length) {
+    throw new Error('참여 멤버를 한 명 이상 선택해야 발행할 수 있습니다.');
   }
   let startTime;
   const korean = clock(KST);
@@ -38,7 +38,7 @@ export function publicationFields(review) {
     time, isAllDay: false, timeStatus: startTime ? 'timed' : 'unspecified',
     ...(startTime ? { startTime } : {}),
     place: review.place, category: review.category, members: review.members,
-    shouldNotify: false, sourceUrl: review.sourceUrl,
+    shouldNotify: false,
   };
 }
 
