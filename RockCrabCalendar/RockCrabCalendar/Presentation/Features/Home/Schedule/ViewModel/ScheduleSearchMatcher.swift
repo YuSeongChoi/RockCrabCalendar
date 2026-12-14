@@ -34,7 +34,7 @@ private extension QWERScheduleItem {
             title,
             place,
             displayPlace
-        ] + categoryTerms + memberTerms
+        ] + categoryTerms + memberTerms + QWERScheduleCityAliases.searchTerms(for: self)
 
         return searchableTerms.contains(where: { $0.normalizedSearchQuery.contains(query) })
     }
@@ -54,7 +54,6 @@ private extension UserScheduleItem {
 
 private extension String {
     var normalizedSearchQuery: String {
-        trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        QWERScheduleCityAliases.normalize(self)
     }
 }
