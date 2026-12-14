@@ -289,10 +289,12 @@ private struct WidgetRootView: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         formatter.locale = AppLocalization.locale
-        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.timeZone = item.source == .qwer
+            ? QWERScheduleClock.timeZone(for: item.place)
+            : TimeZone(identifier: "Asia/Seoul")
         let value = formatter.string(from: start)
-        guard AppLocalization.prefersEnglish, item.source == .qwer else { return value }
-        return "\(value) KST"
+        guard item.source == .qwer, let zone = formatter.timeZone else { return value }
+        return "\(value) \(QWERScheduleClock.label(for: zone, at: start))"
     }
 
     private func smallSortRule(_ lhs: CalendarWidgetScheduleSummary, _ rhs: CalendarWidgetScheduleSummary) -> Bool {

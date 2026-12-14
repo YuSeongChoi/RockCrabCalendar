@@ -15,8 +15,10 @@ struct CalendarView: View {
     var userVM: UserScheduleViewModel
     let onEdit: (ScheduleEditMode) -> Void
     let onRecord: (ScheduleRecordTarget) -> Void
+    let onDetails: (QWERScheduleItem) -> Void
     
     @State private var dragOffset: CGFloat = 0
+    @State private var hasSelectedDate = false
     
     var body: some View {
         GeometryReader { geometry in
@@ -32,6 +34,7 @@ struct CalendarView: View {
                             eventColors: combinedEventColors,
                             holidayName: { calendarVM.holidayName(on: $0) },
                             onSelectDate: { date in
+                                hasSelectedDate = true
                                 calendarVM.select(date: date)
                                 scheduleVM.selectedDate = date
                             },
@@ -47,16 +50,31 @@ struct CalendarView: View {
                 ZStack {
                     let selectedQWER = scheduleVM.schedules(on: scheduleVM.selectedDate)
                     let selectedUser = userVM.schedules(on: scheduleVM.selectedDate)
-                    if !selectedQWER.isEmpty || !selectedUser.isEmpty {
+                    let calendar = Calendar.current
+                    let now = Date()
+                    let next = !hasSelectedDate && selectedQWER.isEmpty && selectedUser.isEmpty
+                        && calendar.isDate(scheduleVM.selectedDate, inSameDayAs: now)
+                        ? QWERScheduleNextEvent.afterToday(
+                            scheduleVM.schedules.filter { scheduleVM.activeCategories.contains($0.category) },
+                            now: now, calendar: calendar
+                        )
+                        : nil
+                    let visibleQWER = next.map { [$0] } ?? selectedQWER
+                    if !visibleQWER.isEmpty || !selectedUser.isEmpty {
                         ScrollView {
                             VStack(spacing: 16) {
-                                if !selectedQWER.isEmpty {
+                                if next != nil {
+                                    Text("다음 QWER 일정")
+                                        .font(.headline)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 12)
+                                        .padding(.top, 12)
+                                }
+                                if !visibleQWER.isEmpty {
                                     QWERScheduleListView(
-                                        schedules: selectedQWER,
+                                        schedules: visibleQWER,
                                         memberColor: QWERStyleMapper.memberColor,
-                                        onEdit: { item in
-                                            onEdit(.editQWER(item))
-                                        },
+                                        onEdit: onDetails,
                                         onRecord: { item in
                                             onRecord(ScheduleRecordTarget(qwerSchedule: item))
                                         },

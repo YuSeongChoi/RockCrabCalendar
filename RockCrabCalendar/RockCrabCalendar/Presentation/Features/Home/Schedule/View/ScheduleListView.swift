@@ -16,6 +16,9 @@ struct ScheduleListView: View {
     let searchText: String
     let onEdit: (ScheduleEditMode) -> Void
     let onRecord: (ScheduleRecordTarget) -> Void
+    let onDetails: (QWERScheduleItem) -> Void
+    let favorites: Set<UUID>
+    @Binding var favoritesOnly: Bool
     
     private let calendar = Calendar.current
     
@@ -31,10 +34,25 @@ struct ScheduleListView: View {
     }
     
     var body: some View {
+        VStack(spacing: 8) {
+            Toggle("관심 일정만", isOn: $favoritesOnly)
+                .font(.subheadline)
+                .padding(.horizontal, 12)
+            scheduleContent
+        }
+        .id(searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+        .animation(searchAnimation, value: searchText.trimmingCharacters(in: .whitespacesAndNewlines))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.appBackground)
+    }
+
+    private var scheduleContent: some View {
         Group {
             let searchResult = ScheduleSearchMatcher.filter(
-                qwerSchedules: monthSchedulesForCurrentMonth(),
-                userSchedules: monthUserSchedulesForCurrentMonth(),
+                qwerSchedules: favoritesOnly
+                    ? scheduleVM.schedules.filter { favorites.contains($0.id) }
+                    : monthSchedulesForCurrentMonth(),
+                userSchedules: favoritesOnly ? [] : monthUserSchedulesForCurrentMonth(),
                 query: searchText
             )
             let qwerMonth = searchResult.0
@@ -42,14 +60,16 @@ struct ScheduleListView: View {
             if qwerMonth.isEmpty && userMonth.isEmpty {
                 EmptyStateView(
                     systemImage: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "calendar.badge.exclamationmark" : "magnifyingglass",
-                    title: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "이번 달 일정이 없습니다" : "검색 결과가 없습니다"
+                    title: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        ? (favoritesOnly ? "저장해 둔 관심 일정이 없어요." : "이번 달 일정이 없습니다")
+                        : "검색 결과가 없습니다"
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .transition(.opacity)
             } else {
-                let groupedQ = Dictionary(grouping: qwerMonth) { calendar.startOfDay(for: $0.date) }
+                let groupedQ = Dictionary(grouping: qwerMonth) { QWERScheduleClock.calendarDay(for: $0, in: calendar) }
                 let groupedU = Dictionary(grouping: userMonth) { calendar.startOfDay(for: $0.date) }
                 let days = Set(groupedQ.keys).union(groupedU.keys).sorted()
                 
@@ -66,9 +86,7 @@ struct ScheduleListView: View {
                                 QWERScheduleListView(
                                     schedules: qItems,
                                     memberColor: QWERStyleMapper.memberColor,
-                                    onEdit: { item in
-                                        onEdit(.editQWER(item))
-                                    },
+                                    onEdit: onDetails,
                                     onRecord: { item in
                                         onRecord(ScheduleRecordTarget(qwerSchedule: item))
                                     }
@@ -92,10 +110,6 @@ struct ScheduleListView: View {
                 .transition(.opacity)
             }
         }
-        .id(searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
-        .animation(searchAnimation, value: searchText.trimmingCharacters(in: .whitespacesAndNewlines))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.appBackground)
     }
     
     private func monthSchedulesForCurrentMonth() -> [QWERScheduleItem] {

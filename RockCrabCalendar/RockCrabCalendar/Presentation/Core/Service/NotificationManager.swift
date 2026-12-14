@@ -244,6 +244,9 @@ extension NotificationManager {
 
     /// 날짜(Date)와 시간(startTime)을 합쳐 알림 기준 Date를 만든다.
     func buildStartDate(from schedule: some SchedulableItemProtocol) -> Date? {
+        if let qwer = schedule as? QWERScheduleItem, qwer.remoteDocumentID != nil, !qwer.isAllDay {
+            return qwer.startTime
+        }
         let calendar = Calendar.current
 
         if schedule.isAllDay {

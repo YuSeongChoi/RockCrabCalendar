@@ -57,11 +57,14 @@ public struct CalendarWidgetSnapshotUseCase {
     ) -> [CalendarWidgetScheduleSummary] {
         let interval = range(for: period, baseDate: baseDate, calendar: calendar)
         let qwer = qwerSchedules
-            .filter { interval.contains($0.date) }
+            .filter {
+                let day = QWERScheduleClock.calendarDay(for: $0, in: calendar)
+                return day >= interval.start && day < interval.end
+            }
             .map {
                 CalendarWidgetScheduleSummary(
                     title: $0.title,
-                    date: $0.date,
+                    date: QWERScheduleClock.calendarDay(for: $0, in: calendar),
                     isAllDay: $0.isAllDay,
                     startTime: $0.startTime,
                     endTime: $0.endTime,

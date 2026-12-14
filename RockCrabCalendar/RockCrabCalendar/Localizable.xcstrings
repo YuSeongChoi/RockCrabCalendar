@@ -334,6 +334,37 @@
         }
       }
     },
+    "관심 일정만" : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved events only" } } }
+    },
+    "관심 일정에 저장" : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Save event" } } }
+    },
+    "관심 일정에서 제거" : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove saved event" } } }
+    },
+    "저장해 둔 관심 일정이 없어요." : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No saved events." } } }
+    },
+    "현지 시각" : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Venue time" } } }
+    },
+    "내 시간" : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "My time" } } }
+    },
+    "일정 상세" : {
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Event details" } } }
+    },
+    "다음 QWER 일정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next QWER event"
+          }
+        }
+      }
+    },
     "마지막 가져오기: %@" : {
       "extractionState" : "stale",
       "localizations" : {

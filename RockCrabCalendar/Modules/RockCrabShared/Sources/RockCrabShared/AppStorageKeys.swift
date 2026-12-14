@@ -23,6 +23,7 @@ public enum AppStorageKeys {
     public static let qwerScheduleInitialSyncAttempted = "qwerScheduleInitialSyncAttempted"
     public static let activeScheduleCategories = "activeScheduleCategories"
     public static let qwerLocalSchedules = "localQWERSchedules"
+    public static let qwerFavoriteScheduleIDs = "qwerFavoriteScheduleIDs"
 
     public static let userSchedules = "userSchedules"
     public static let lastUserScheduleColorHex = "lastUserScheduleColorHex"

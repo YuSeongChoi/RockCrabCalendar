@@ -20,6 +20,9 @@ struct HomeMainView: View {
     @State private var navigationPath: [HomeRoute] = []
     @State private var searchText: String = ""
     @State private var isSearchExpanded: Bool = false
+    @State private var selectedQWERDetail: QWERScheduleItem?
+    @State private var favoriteScheduleIDs: Set<UUID>
+    @State private var favoritesOnly = false
 
     private let scheduleRecordStore: ScheduleRecordStoreProtocol
     private let adRemovalManager: AdRemovalPurchaseManager
@@ -30,6 +33,8 @@ struct HomeMainView: View {
 
     // Inject environment to build ViewModels with use-cases.
     init(environment: AppEnvironment = .live()) {
+        let defaults = AppGroupUserDefaults.shared
+        _favoriteScheduleIDs = State(initialValue: Self.loadFavorites(from: defaults))
         _calendarVM = State(initialValue: CalendarViewModel(
             holidayUseCase: environment.holidayUseCase,
             holidayStore: environment.holidayStore
@@ -46,7 +51,7 @@ struct HomeMainView: View {
         self.adRemovalManager = AdRemovalPurchaseManager()
         self.interstitialAdService = InterstitialAdService()
         self.userScheduleAdCounter = UserScheduleAdCounter()
-        self.userDefaults = AppGroupUserDefaults.shared
+        self.userDefaults = defaults
         self.onOpenNotificationSettings = {}
     }
 
@@ -61,6 +66,7 @@ struct HomeMainView: View {
         userDefaults: UserDefaults = AppGroupUserDefaults.shared,
         onOpenNotificationSettings: @escaping () -> Void = {}
     ) {
+        _favoriteScheduleIDs = State(initialValue: Self.loadFavorites(from: userDefaults))
         self.scheduleRecordStore = scheduleRecordStore
         self.adRemovalManager = adRemovalManager
         self.interstitialAdService = interstitialAdService
@@ -180,7 +186,8 @@ struct HomeMainView: View {
                             onRecord: { target in
                                 logRecordEditOpen(target)
                                 navigationPath.append(.editRecord(target: target))
-                            }
+                            },
+                            onDetails: { selectedQWERDetail = $0 }
                         )
                     case .list:
                         ScheduleListView(
@@ -195,7 +202,10 @@ struct HomeMainView: View {
                             onRecord: { target in
                                 logRecordEditOpen(target)
                                 navigationPath.append(.editRecord(target: target))
-                            }
+                            },
+                            onDetails: { selectedQWERDetail = $0 },
+                            favorites: favoriteScheduleIDs,
+                            favoritesOnly: $favoritesOnly
                         )
                     }
                 }
@@ -288,6 +298,9 @@ struct HomeMainView: View {
             }
         }
         .toolbar(navigationPath.isEmpty ? .visible : .hidden, for: .tabBar)
+        .sheet(item: $selectedQWERDetail) { item in
+            qwerDetail(for: item)
+        }
         .task {
             let year = Calendar.current.component(.year, from: Date())
             await calendarVM.fetchHolidayOnce(baseYear: year)
@@ -341,6 +354,73 @@ struct HomeMainView: View {
         }
     }
 
+}
+
+private extension HomeMainView {
+    static func loadFavorites(from defaults: UserDefaults) -> Set<UUID> {
+        QWERFavoriteSchedules.load(from: defaults)
+    }
+
+    func toggleFavorite(_ id: UUID) {
+        favoriteScheduleIDs = QWERFavoriteSchedules.toggle(id, in: favoriteScheduleIDs, store: userDefaults)
+    }
+
+    func qwerDetail(for item: QWERScheduleItem) -> some View {
+        let venueZone = QWERScheduleClock.timeZone(for: item.place)
+        let deviceZone = TimeZone.autoupdatingCurrent
+        let isSaved = favoriteScheduleIDs.contains(item.id)
+        return NavigationStack {
+            List {
+                Section {
+                    Text(item.title).font(.headline)
+                    Label(item.displayPlace, systemImage: "mappin")
+                    if let start = item.startTime {
+                        LabeledContent {
+                            Text(formatDetailDate(start, zone: venueZone))
+                        } label: {
+                            if QWERScheduleClock.venueTimeZone(for: item.place) == nil {
+                                Text("KST")
+                            } else {
+                                Text("현지 시각")
+                            }
+                        }
+                        if venueZone.secondsFromGMT(for: start) != deviceZone.secondsFromGMT(for: start) {
+                            LabeledContent("내 시간", value: formatDetailDate(start, zone: deviceZone))
+                        }
+                    } else {
+                        Text(item.displayTime)
+                    }
+                }
+                Button {
+                    toggleFavorite(item.id)
+                } label: {
+                    if isSaved {
+                        Label("관심 일정에서 제거", systemImage: "bookmark.fill")
+                    } else {
+                        Label("관심 일정에 저장", systemImage: "bookmark")
+                    }
+                }
+                Button("편집") {
+                    selectedQWERDetail = nil
+                    logScheduleEditOpen(.editQWER(item))
+                    navigationPath.append(.editSchedule(mode: .editQWER(item)))
+                }
+            }
+            .navigationTitle("일정 상세")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("닫기") { selectedQWERDetail = nil }
+                }
+            }
+        }
+    }
+
+    func formatDetailDate(_ date: Date, zone: TimeZone) -> String {
+        let formatter = AppDateFormatterFactory.dateTimeFormatter()
+        formatter.timeZone = zone
+        return "\(formatter.string(from: date)) \(QWERScheduleClock.label(for: zone, at: date))"
+    }
 }
 
 private extension HomeMainView {
