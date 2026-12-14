@@ -16,6 +16,7 @@ public struct QWERScheduleItem: SchedulableItemProtocol, Identifiable, Codable {
     }
 
     public var id: UUID
+    public var remoteDocumentID: String?
     /// 스케줄명
     public var title: String
     /// 날짜
@@ -58,9 +59,11 @@ public struct QWERScheduleItem: SchedulableItemProtocol, Identifiable, Codable {
         shouldNotify: Bool = false,
         notificationLeadTime: NotificationLeadTime? = nil,
         members: [QWERMember],
-        category: ScheduleCategory
+        category: ScheduleCategory,
+        remoteDocumentID: String? = nil
     ) {
         self.id = id
+        self.remoteDocumentID = remoteDocumentID
         self.title = title
         self.date = date
         self.legacyTime = time
@@ -80,6 +83,7 @@ public struct QWERScheduleItem: SchedulableItemProtocol, Identifiable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id
+        case remoteDocumentID
         case title
         case date
         case time          // legacy keep
@@ -96,8 +100,9 @@ public struct QWERScheduleItem: SchedulableItemProtocol, Identifiable, Codable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        // Decode id if present (local UserDefaults), otherwise generate (Firestore docs won't have id field)
+        // Local caches carry an ID. Remote readers resolve missing IDs from the document path.
         self.id = (try? container.decode(UUID.self, forKey: .id)) ?? UUID()
+        self.remoteDocumentID = try? container.decode(String.self, forKey: .remoteDocumentID)
         self.title = try container.decode(String.self, forKey: .title)
 
         self.date = try container.decode(Date.self, forKey: .date)
@@ -127,6 +132,7 @@ public struct QWERScheduleItem: SchedulableItemProtocol, Identifiable, Codable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(remoteDocumentID, forKey: .remoteDocumentID)
         try container.encode(title, forKey: .title)
         try container.encode(date, forKey: .date)
         try container.encode(legacyTime, forKey: .time)

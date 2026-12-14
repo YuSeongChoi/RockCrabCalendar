@@ -46,7 +46,7 @@ struct ScheduleEditActionHandler {
                 applyNotifications(for: item, availability: notificationAvailability)
             }
         case .editQWER(let original):
-            let updated = form.buildQWERSchedule(id: original.id)
+            let updated = form.buildQWERSchedule(id: original.id, remoteDocumentID: original.remoteDocumentID)
             qwerVM.updateLocal(updated)
             updateNotifications(for: updated, original: original, availability: notificationAvailability)
         case .editUser(let original):
