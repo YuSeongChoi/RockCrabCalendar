@@ -254,15 +254,19 @@ extension QWERScheduleViewModel {
     func schedules(on date: Date? = nil) -> [QWERScheduleItem] {
         let target = date ?? selectedDate
         return schedules.filter {
-            Calendar.current.isDate($0.date, inSameDayAs: target) && passesCategory($0)
+            Calendar.current.isDate(QWERScheduleClock.calendarDay(for: $0, in: .current), inSameDayAs: target)
+                && passesCategory($0)
         }
     }
 
     func schedules(in range: DateInterval, categories: Set<ScheduleCategory>? = nil) -> [QWERScheduleItem] {
         let active = categories ?? activeCategories
         return schedules.filter { item in
-            item.date >= range.start && item.date <= range.end && active.contains(item.category)
-        }.sorted { $0.date < $1.date }
+            let day = QWERScheduleClock.calendarDay(for: item, in: .current)
+            return day >= range.start && day < range.end && active.contains(item.category)
+        }.sorted {
+            QWERScheduleClock.calendarDay(for: $0, in: .current) < QWERScheduleClock.calendarDay(for: $1, in: .current)
+        }
     }
 
     func toggleCategory(_ category: ScheduleCategory) {

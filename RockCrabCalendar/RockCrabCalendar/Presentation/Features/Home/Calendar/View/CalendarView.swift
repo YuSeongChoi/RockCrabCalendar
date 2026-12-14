@@ -15,6 +15,7 @@ struct CalendarView: View {
     var userVM: UserScheduleViewModel
     let onEdit: (ScheduleEditMode) -> Void
     let onRecord: (ScheduleRecordTarget) -> Void
+    let onDetails: (QWERScheduleItem) -> Void
     
     @State private var dragOffset: CGFloat = 0
     @State private var hasSelectedDate = false
@@ -73,9 +74,7 @@ struct CalendarView: View {
                                     QWERScheduleListView(
                                         schedules: visibleQWER,
                                         memberColor: QWERStyleMapper.memberColor,
-                                        onEdit: { item in
-                                            onEdit(.editQWER(item))
-                                        },
+                                        onEdit: onDetails,
                                         onRecord: { item in
                                             onRecord(ScheduleRecordTarget(qwerSchedule: item))
                                         },

@@ -161,7 +161,7 @@ extension QWERScheduleItem {
         let f = DateFormatter()
         f.dateFormat = "HH:mm"
         f.locale = AppLocalization.locale
-        f.timeZone = TimeZone(identifier: "Asia/Seoul")
+        f.timeZone = QWERScheduleClock.timeZone(for: place)
         if let s = startTime, let e = endTime {
             return withTimeZoneSuffix("\(f.string(from: s)) ~ \(f.string(from: e))")
         } else if let s = startTime {
@@ -174,8 +174,9 @@ extension QWERScheduleItem {
     }
 
     private func withTimeZoneSuffix(_ value: String) -> String {
-        guard AppLocalization.prefersEnglish else { return value }
-        return "\(value) KST"
+        guard startTime != nil else { return value }
+        let zone = QWERScheduleClock.timeZone(for: place)
+        return "\(value) \(QWERScheduleClock.label(for: zone, at: startTime ?? date))"
     }
 }
 

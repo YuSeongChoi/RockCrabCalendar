@@ -7,9 +7,9 @@ public enum QWERScheduleNextEvent {
         calendar: Calendar
     ) -> QWERScheduleItem? {
         let today = calendar.startOfDay(for: now)
-        return schedules.lazy.filter { calendar.startOfDay(for: $0.date) > today }.min { lhs, rhs in
-            let leftDay = calendar.startOfDay(for: lhs.date)
-            let rightDay = calendar.startOfDay(for: rhs.date)
+        return schedules.lazy.filter { QWERScheduleClock.calendarDay(for: $0, in: calendar) > today }.min { lhs, rhs in
+            let leftDay = QWERScheduleClock.calendarDay(for: lhs, in: calendar)
+            let rightDay = QWERScheduleClock.calendarDay(for: rhs, in: calendar)
             if leftDay != rightDay { return leftDay < rightDay }
             let leftStart = lhs.startTime ?? .distantFuture
             let rightStart = rhs.startTime ?? .distantFuture

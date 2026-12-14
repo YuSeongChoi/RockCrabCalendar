@@ -7,6 +7,7 @@
 
 import SwiftUI
 import RockCrabDomain
+import RockCrabShared
 
 struct QWERScheduleCard: View {
     let item: QWERScheduleItem
@@ -16,7 +17,10 @@ struct QWERScheduleCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            tappableContent
+            Button(action: onTap) {
+                tappableContent
+            }
+            .buttonStyle(.plain)
             recordButton
         }
         .padding()
@@ -33,16 +37,16 @@ struct QWERScheduleCard: View {
             Text(item.title)
                 .pretendSemiBold(size: 16)
 
-            HStack(spacing: 8) {
-                Label(item.displayTime, systemImage: "clock")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .allowsTightening(true)
-                Label(item.displayPlace, systemImage: "house.circle.fill")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .allowsTightening(true)
-                    .layoutPriority(1)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    datedTime
+                    Label(item.displayPlace, systemImage: "mappin")
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 4) {
+                    datedTime
+                    Label(item.displayPlace, systemImage: "mappin")
+                }
             }
             .pretendReg(size: 13)
             .foregroundColor(.gray)
@@ -68,7 +72,14 @@ struct QWERScheduleCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
+    }
+
+    private var datedTime: some View {
+        let calendar = Calendar.current
+        let day = QWERScheduleClock.calendarDay(for: item, in: calendar)
+        let formatter = AppDateFormatterFactory.dayLabelFormatter()
+        formatter.timeZone = calendar.timeZone
+        return Label("\(formatter.string(from: day)) · \(item.displayTime)", systemImage: "clock")
     }
 
     private var recordButton: some View {
