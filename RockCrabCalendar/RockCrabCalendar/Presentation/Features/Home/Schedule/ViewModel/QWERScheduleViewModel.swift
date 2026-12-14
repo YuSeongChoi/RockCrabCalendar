@@ -44,7 +44,8 @@ final class QWERScheduleViewModel {
     }
 
     static let localChangeSubject = PassthroughSubject<LocalChangeEvent, Never>()
-    private var isFetching = false
+    private(set) var isFetching = false
+    private(set) var didFailServerSync = false
 
     private func reloadWidgetTimelines() {
         #if canImport(WidgetKit)
@@ -183,30 +184,25 @@ final class QWERScheduleViewModel {
         }
     }
     
-    // Firestore에서 전체 스케줄을 가져오기 (캐시 우선)
-    // force == true 인 경우에만 서버 동기화를 수행합니다.
-    func fetchAllSchedules(force: Bool = false) {
-        if force {
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                _ = await self.syncServerSchedules()
-            }
-            return
-        }
-
-        loadCachedAndLocalSchedules()
+    @MainActor
+    func syncOnFirstLaunchIfNeeded() async {
+        guard !Task.isCancelled, !isFetching, cacheStore.claimInitialSyncAttempt() else { return }
+        await syncServerSchedules()
     }
 
     // 서버 요청 없이 캐시+로컬 일정만 로드합니다.
     func loadCachedAndLocalSchedules() {
         let cache = useCase.loadCache(cacheStore: cacheStore)
-        let cached = cache.schedules ?? []
         lastFetchedAt = cache.lastFetchedAt
 
         Task { @MainActor [weak self] in
             guard let self else { return }
             let locals = await self.useCase.fetchLocalOnly()
-            self.schedules = self.mergeLocalSchedules(base: cached, locals: locals)
+            let latest = self.useCase.loadCache(cacheStore: self.cacheStore)
+            self.lastFetchedAt = latest.lastFetchedAt
+            let lowerBound = QWERScheduleRetention.earliestPublicDate(now: Date())
+            let base = latest.schedules ?? QWERScheduleItem.schedules.filter { $0.date >= lowerBound }
+            self.schedules = self.mergeLocalSchedules(base: base, locals: locals)
         }
     }
 
@@ -216,16 +212,18 @@ final class QWERScheduleViewModel {
     func syncServerSchedules() async -> Bool {
         guard !isFetching else { return false }
         isFetching = true
+        didFailServerSync = false
         defer { isFetching = false }
 
-        let now = Date()
         do {
-            let fetched = try await useCase.refreshAndCache(cacheStore: cacheStore, now: now)
+            _ = cacheStore.claimInitialSyncAttempt()
+            let fetched = try await useCase.refreshAndCache(cacheStore: cacheStore)
             schedules = fetched
-            lastFetchedAt = now
+            lastFetchedAt = cacheStore.loadLastFetchDate()
             reloadWidgetTimelines()
             return true
         } catch {
+            didFailServerSync = true
             AppLogger.error("전체 스케줄 가져오기 실패: \(error.localizedDescription)", category: .scheduleVM)
             return false
         }

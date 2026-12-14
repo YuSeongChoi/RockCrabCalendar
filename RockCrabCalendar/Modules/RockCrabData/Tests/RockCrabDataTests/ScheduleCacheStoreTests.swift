@@ -68,4 +68,22 @@ final class ScheduleCacheStoreTests: XCTestCase {
         let loaded = store.loadCachedSchedules()
         XCTAssertEqual(loaded?.first?.notificationLeadTime, .thirtyMinutes)
     }
+
+    @MainActor
+    func testInitialSyncAttemptPersistsAfterFailureAndCacheClear() {
+        XCTAssertTrue(store.claimInitialSyncAttempt())
+        XCTAssertFalse(ScheduleCacheStore(userDefaults: suite).claimInitialSyncAttempt())
+
+        store.clearScheduleCache()
+        XCTAssertFalse(ScheduleCacheStore(userDefaults: suite).claimInitialSyncAttempt())
+    }
+
+    @MainActor
+    func testPreviouslySyncedInstallDoesNotAutomaticallyRefresh() {
+        store.saveLastFetchDate(Date())
+        XCTAssertFalse(store.claimInitialSyncAttempt())
+
+        store.clearScheduleCache()
+        XCTAssertFalse(store.claimInitialSyncAttempt())
+    }
 }

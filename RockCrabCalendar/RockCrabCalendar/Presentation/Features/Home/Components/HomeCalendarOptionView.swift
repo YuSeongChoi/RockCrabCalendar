@@ -13,6 +13,8 @@ struct HomeCalendarOptionView: View {
     let onToday: () -> Void
     let onSearch: () -> Void
     let onToggleView: () -> Void
+    let isRefreshing: Bool
+    let onRefresh: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
@@ -39,6 +41,24 @@ struct HomeCalendarOptionView: View {
 
             HStack {
                 Spacer()
+                Button(action: onRefresh) {
+                    Group {
+                        if isRefreshing {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                    .frame(width: 18, height: 18)
+                }
+                .pretendSemiBold(size: 14)
+                .padding(6)
+                .background(Capsule().fill(Color.pillBackground))
+                .foregroundColor(.primary)
+                .disabled(isRefreshing)
+                .accessibilityLabel(Text("서버 일정 동기화"))
+
                 Button(action: onSearch) {
                     Image(systemName: "magnifyingglass")
                 }

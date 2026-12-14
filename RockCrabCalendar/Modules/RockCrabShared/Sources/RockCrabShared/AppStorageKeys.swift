@@ -20,6 +20,7 @@ public enum AppStorageKeys {
 
     public static let qwerScheduleCacheData = "cachedSchedules"
     public static let qwerScheduleLastFetchDate = "lastScheduleFetchDate"
+    public static let qwerScheduleInitialSyncAttempted = "qwerScheduleInitialSyncAttempted"
     public static let activeScheduleCategories = "activeScheduleCategories"
     public static let qwerLocalSchedules = "localQWERSchedules"
 
@@ -41,6 +42,7 @@ public enum AppStorageKeys {
         holidayCacheBaseYear,
         qwerScheduleCacheData,
         qwerScheduleLastFetchDate,
+        qwerScheduleInitialSyncAttempted,
         activeScheduleCategories,
         qwerLocalSchedules,
         userSchedules,

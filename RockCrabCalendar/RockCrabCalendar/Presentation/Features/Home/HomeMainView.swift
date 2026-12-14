@@ -137,8 +137,30 @@ struct HomeMainView: View {
                                     "view_type": viewType.analyticsLabel
                                 ]
                             )
+                        },
+                        isRefreshing: scheduleVM.isFetching,
+                        onRefresh: {
+                            Task { await scheduleVM.syncServerSchedules() }
                         }
                     )
+
+                    VStack(spacing: 2) {
+                        if let lastFetchedAt = scheduleVM.lastFetchedAt {
+                            Text(String.localizedStringWithFormat(
+                                AppLocalization.string("마지막 동기화: %@"),
+                                AppDateFormatterFactory.dateTimeFormatter().string(from: lastFetchedAt)
+                            ))
+                        } else {
+                            Text("아직 서버에서 가져온 스케줄이 없습니다.")
+                        }
+                        if scheduleVM.didFailServerSync {
+                            Text("서버 일정 가져오기에 실패했습니다. 네트워크 상태를 확인해 주세요.")
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
 
                     if viewType == .list && isSearchExpanded {
                         HomeSearchBarView(text: $searchText)
@@ -269,6 +291,9 @@ struct HomeMainView: View {
         .task {
             let year = Calendar.current.component(.year, from: Date())
             await calendarVM.fetchHolidayOnce(baseYear: year)
+        }
+        .task {
+            await scheduleVM.syncOnFirstLaunchIfNeeded()
         }
         .onAppear {
             scheduleVM.selectedDate = calendarVM.selectedDate
