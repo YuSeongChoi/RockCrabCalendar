@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바위게캘린더 2.0 디자인 프리뷰</title>
+<style>
+@font-face{font-family:Pretendard;src:url(assets/fonts/Pretendard-Regular.otf);font-weight:400;font-display:swap}
+@font-face{font-family:Pretendard;src:url(assets/fonts/Pretendard-SemiBold.otf);font-weight:600;font-display:swap}
+@font-face{font-family:Pretendard;src:url(assets/fonts/Pretendard-Bold.otf);font-weight:700;font-display:swap}
+:root{color-scheme:light;--ink:#20241f;--sub:#515b52;--accent:#275944;--tint:#ecf3ed;--paper:#fff;--desk:#f7f8f6;--line:#dee5dc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--desk);color:var(--ink);font:400 15px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:default;opacity:.55}
+button:not(:disabled):hover{background:#e9efea}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible, a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,strong{line-height:1.26}
+svg.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.mast{border-bottom:1px solid var(--line);padding:24px 26px}
+.mast-inner{max-width:884px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brand img{width:42px;height:42px;border-radius:8px}
+.meta{color:var(--sub);font-size:12px}
+.mast h1{font-size:22px}
+.stamp{border:1px solid var(--line);padding:4px 10px;border-radius:5px;font-size:12px;color:var(--sub);background:var(--paper)}
+.board{max-width:936px;margin:auto;padding:22px 26px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:38px;align-items:start}
+.label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:var(--sub);font-size:12px}
+.label h2{color:var(--ink);font-size:15px}
+.label .tag{color:var(--accent);font-weight:700}
+.current img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.app{border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;gap:10px}
+.top h2{font-size:22px}
+.tools{display:flex;gap:4px}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:7px}
+.accent{color:var(--accent)}
+.agenda{border-top:1px solid var(--line);padding:12px 16px;min-height:260px}
+.filter{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;font-size:13px;color:var(--sub);cursor:pointer}
+.filter input{accent-color:var(--accent)}
+.agenda-search{width:100%;min-height:42px;padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:6px;background:var(--desk);color:var(--ink);font:inherit}
+.agenda-search:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.section-title h3{font-size:15px}
+.event{display:grid;grid-template-columns:50px minmax(0,1fr) 44px;gap:7px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--desk);padding:7px 6px;margin-bottom:7px}
+.event-date{text-align:center;font-variant-numeric:tabular-nums;border-right:1px solid #d7e2d8;color:var(--accent);line-height:1.25}
+.event-date strong{display:block;font-size:22px}
+.event-date span{font-size:11px;font-weight:600}
+.event-main{display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;min-height:44px;border-radius:5px;padding:2px 4px}
+.event-main strong{font-size:15px}
+.event-main span,.caption{color:var(--sub);font-size:12px}
+[aria-pressed=true] .bookmark{fill:currentColor}
+.calendar{border-top:1px solid var(--line);padding:4px 11px 10px}
+.month{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.month strong{font-size:17px;font-variant-numeric:tabular-nums}
+.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.week span{font-size:12px;color:var(--sub);padding:2px 0 5px}
+.days button{position:relative;min-height:40px;border-radius:6px;font-variant-numeric:tabular-nums;font-size:13px}
+.days button[aria-pressed=true]{background:var(--tint);font-weight:700;box-shadow:inset 0 0 0 1px #a9c3af}
+.week span:first-child,.days button:nth-child(7n+1){color:#a53c47}
+.week span:last-child,.days button:nth-child(7n){color:#315b80}
+.dots{display:flex;justify-content:center;gap:2px;position:absolute;bottom:4px;inset-inline:0}
+.dots i{width:4px;height:4px;border-radius:50%;background:#d695aa}
+.dots i:nth-child(2){background:#8caed4}.dots i:nth-child(3){background:#9dc19c}
+.day-list{border-top:1px solid var(--line);padding:12px 16px 9px;min-height:98px}
+.empty{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);min-height:85px}
+.tabs{display:flex;border-top:1px solid var(--line);padding:6px 12px;gap:4px;background:var(--paper)}
+.tabs button{flex:1;display:grid;justify-items:center;align-content:center;min-height:47px;border-radius:7px;font-size:11px;font-weight:600}
+.tabs button[aria-current=page]{background:#edf0ec}
+.secondary{padding:16px;min-height:350px}
+.secondary li{border-bottom:1px solid var(--line);padding:10px 0}
+.secondary ul{padding-left:16px}
+.sync{min-height:21px}
+.sync[data-state=busy]{background:var(--tint);border-radius:4px}
+dialog{width:min(390px,calc(100% - 28px));max-height:calc(100dvh - 36px);padding:16px;border:1px solid var(--line);color:var(--ink);border-radius:8px;box-shadow:0 12px 44px #20241f25}
+dialog::backdrop{background:#20241f60}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+dialog dl{margin:12px 0}
+dialog dl div{display:grid;grid-template-columns:95px 1fr;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}
+dialog dt{color:var(--sub)}dialog dd{margin:0;font-weight:600}
+.sheet-actions{display:flex;justify-content:flex-end;gap:6px}
+.message{color:var(--sub);font-size:13px;min-height:22px}
+.share-preview{margin-top:6px;padding:10px;background:var(--desk);border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;font:inherit;font-size:13px;overflow-wrap:anywhere}
+button{transition:transform .18s cubic-bezier(.16,1,.3,1)}
+@media(max-width:690px){.board{grid-template-columns:minmax(0,440px);justify-content:center;gap:24px;padding:17px 12px}.proposal{grid-row:1}.mast{padding:13px 12px}.mast h1{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- Lucide icon paths, ISC: https://lucide.dev/license -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 16V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+</svg>
+<header class="mast"><div class="mast-inner">
+  <div class="brand"><img src="assets/app-icon.png" alt="" width="42" height="42"><div><p class="meta">RockCrabCalendar</p><h1>바위게캘린더 2.0</h1></div></div>
+  <p class="stamp">디자인 프리뷰 · 예시 일정</p>
+</div></header>
+<main class="board">
+  <figure class="current">
+    <figcaption class="label"><h2>현재 앱</h2><span>iPhone 화면</span></figcaption>
+    <img src="../RockCrabCalendar/image/iPhone/calendar.png" alt="기존 바위게캘린더: 월간 달력, 멤버 색 점, 선택일 일정, 홈·기록·설정 탭" width="1206" height="2622" loading="lazy">
+  </figure>
+  <section class="proposal" aria-label="제안안">
+    <div class="label"><h2>2.0 제안안</h2><span class="tag">인터랙티브</span></div>
+    <div class="app">
+      <div class="top"><h2 id="page-title">QWER 일정</h2><div class="tools"><button type="button" id="view-toggle" class="icon-btn" title="목록 보기" aria-label="목록 보기"><svg class="icon" aria-hidden="true"><use href="#list"/></svg></button><button type="button" id="refresh-button" class="icon-btn accent" title="일정 새로고침" aria-label="일정 새로고침"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg></button></div></div>
+      <section id="home">
+        <div id="calendar-view">
+          <section class="calendar" aria-label="월간 달력">
+            <div class="month"><button type="button" class="icon-btn" data-month="-1" title="이전 달" aria-label="이전 달"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button><strong id="month-label"></strong><button type="button" class="icon-btn" data-month="1" title="다음 달" aria-label="다음 달"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button></div>
+            <div class="week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="days" id="days" aria-label="날짜 선택"></div>
+          </section>
+          <section class="day-list" aria-labelledby="day-label"><div class="section-title"><h3 id="day-label"></h3></div><div id="day-events"></div></section>
+        </div>
+        <section id="agenda-view" class="agenda" hidden aria-labelledby="agenda-title"><div class="section-title"><h3 id="agenda-title">다가오는 일정</h3><label class="filter"><input type="checkbox" id="saved-filter"> 관심 일정만</label></div><input type="search" id="agenda-search" class="agenda-search" aria-label="일정·도시 검색" placeholder="일정·도시 검색"><div id="agenda-events"></div></section>
+        <p class="caption sync" style="margin:0 16px 9px" id="sync-status" role="status">마지막 갱신 · 12월 14일 10:18</p>
+      </section>
+      <section id="records" class="secondary" hidden><h3>일정 기록</h3><p class="empty">아직 남긴 기록이 없어요.</p></section>
+      <section id="settings-view" class="secondary" hidden><h3>설정</h3><ul><li>앱 언어 · 한국어</li><li>갱신 방식 · 첫 실행 이후 수동</li></ul></section>
+      <nav class="tabs" aria-label="앱 메뉴"><button type="button" data-page="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#cal"/></svg>홈</button><button type="button" data-page="records"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>기록</button><button type="button" data-page="settings-view"><svg class="icon" aria-hidden="true"><use href="#settings"/></svg>설정</button></nav>
+    </div>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="sheet-top"><p id="detail-category" class="caption"></p><button type="button" class="icon-btn" id="dismiss" title="닫기" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <h2 id="detail-title"></h2>
+  <dl><div><dt>장소</dt><dd id="detail-place"></dd></div><div><dt>현지 시각</dt><dd id="detail-local"></dd></div><div id="detail-other-row"><dt>내 시간</dt><dd id="detail-other"></dd></div></dl>
+  <div class="sheet-actions"><button type="button" id="detail-save" class="icon-btn accent"></button><button type="button" id="detail-share" class="icon-btn" title="일정 공유" aria-label="일정 공유"><svg class="icon" aria-hidden="true"><use href="#share"/></svg></button></div>
+  <p id="detail-message" class="message" role="status"></p>
+  <pre id="share-preview" class="share-preview" hidden></pre>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const icon=(name,cls='')=>'<svg class="icon '+cls+'" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const events=[
+ {id:'sg-a',year:2026,month:12,day:19,title:'QWER 싱가포르 공연 · 1회차',place:'싱가포르',time:'19:00',zone:'SGT',other:'12월 19일 20:00 KST',category:'공연'},
+ {id:'sg-b',year:2026,month:12,day:20,title:'QWER 싱가포르 공연 · 2회차',place:'싱가포르',time:'18:00',zone:'SGT',other:'12월 20일 19:00 KST',category:'공연'},
+ {id:'kr-a',year:2026,month:12,day:27,title:'QWER 연말 방송',place:'서울',time:null,zone:'KST',other:null,category:'방송'},
+ {id:'jp-a',year:2027,month:1,day:9,title:'QWER 도쿄 공연',place:'도쿄',aliases:['Tokyo','東京'],time:'18:00',zone:'JST',other:null,category:'공연'}
+];
+let saved=new Set(['sg-b']);
+try{const state=localStorage.getItem('rcc-preview-saved');if(state)saved=new Set(JSON.parse(state));}catch{}
+const today={year:2026,month:12,day:14};
+let {year,month,day}=today;
+let initialSelection=true,view='calendar',detailEvent=null;
+const dateKey=e=>e.year*10000+e.month*100+e.day;
+const upcoming=events.filter(e=>dateKey(e)>=dateKey(today)).sort((a,b)=>dateKey(a)-dateKey(b));
+const detail=$('detail');
+const when=e=>e.time?'현지 '+e.time+' '+e.zone:'시간 미정';
+const shortDate=e=>e.month+'월 '+e.day+'일';
+const appStoreURL='https://apps.apple.com/app/id6752741744';
+const normalize=value=>value.normalize('NFKC').trim().toLowerCase();
+function bookmark(button,e){
+ const selected=saved.has(e.id), label=selected?'관심 일정에서 제거':'관심 일정에 저장';
+ button.innerHTML=icon('bookmark','bookmark');
+ button.setAttribute('aria-pressed',selected);
+ button.setAttribute('aria-label',label);button.title=label;
+}
+function eventRow(e){
+ const item=document.createElement('article');
+ item.className='event';
+ item.innerHTML='<div class="event-date"><span>'+e.month+'월</span><strong>'+e.day+'</strong></div><button type="button" class="event-main"><strong>'+e.title+'</strong><span>'+e.place+' · '+when(e)+'</span></button><button type="button" class="icon-btn accent" data-save="'+e.id+'"></button>';
+ item.querySelector('.event-main').onclick=()=>openDetail(e);
+ bookmark(item.lastElementChild,e);
+ return item;
+}
+function renderList(el,list,label){
+ el.replaceChildren(...list.map(e=>eventRow(e)));
+ if(!list.length){const note=document.createElement('p');note.className='empty';note.textContent=label;el.append(note);}
+}
+function paintAgenda(){
+ const filtered=$('saved-filter').checked;
+ $('agenda-title').textContent=filtered?'관심 일정':'다가오는 일정';
+ const query=normalize($('agenda-search').value);
+ const list=upcoming.filter(e=>(!filtered||saved.has(e.id))&&
+   [e.title,e.place,...(e.aliases||[])].some(value=>normalize(value).includes(query)));
+ renderList($('agenda-events'),list,query?'검색 결과가 없어요.':
+   filtered?'저장해 둔 관심 일정이 없어요.':'다가오는 일정이 없어요.');
+}
+function toggle(e,source){
+ if(saved.has(e.id))saved.delete(e.id);else saved.add(e.id);
+ try{localStorage.setItem('rcc-preview-saved',JSON.stringify([...saved]));}catch{}
+ document.querySelectorAll('[data-save="'+e.id+'"]').forEach(button=>bookmark(button,e));
+ if(view==='agenda'&&$('saved-filter').checked)paintAgenda();
+ if(source&&!source.isConnected){
+   ($('agenda-events').querySelector('.event-main')||$('saved-filter')).focus();
+ }
+ if(detailEvent?.id===e.id)bookmark($('detail-save'),e);
+}
+function openDetail(e){
+ detailEvent=e;
+ $('detail-category').textContent=e.category;
+ $('detail-title').textContent=e.title;
+ $('detail-place').textContent=e.place;
+ $('detail-local').textContent=shortDate(e)+' · '+(e.time?e.time+' '+e.zone:'시간 미정');
+ $('detail-other-row').hidden=!e.other;$('detail-other').textContent=e.other||'';
+ $('detail-message').textContent='';$('share-preview').hidden=true;bookmark($('detail-save'),e);
+ detail.showModal();
+}
+function paintCalendar(restore=false){
+ const first=new Date(year,month-1,1).getDay(), count=new Date(year,month,0).getDate();
+ $('month-label').textContent=year+'년 '+month+'월';$('day-label').textContent=month+'월 '+day+'일 일정';
+ const buttons=[];
+ for(let i=0;i<first;i++)buttons.push(document.createElement('span'));
+ for(let n=1;n<=count;n++){
+  const button=document.createElement('button');button.type='button';button.textContent=n;
+  const marked=events.some(e=>e.year===year&&e.month===month&&e.day===n);
+  button.setAttribute('aria-label',month+'월 '+n+'일'+(marked?' 일정 있음':''));
+  button.setAttribute('aria-pressed',day===n);
+  if(marked)button.insertAdjacentHTML('beforeend','<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>');
+  button.onclick=()=>{day=n;initialSelection=false;paintCalendar(true);};buttons.push(button);
+ }
+ $('days').replaceChildren(...buttons);
+ const selected=events.filter(e=>e.year===year&&e.month===month&&e.day===day);
+ const next=initialSelection&&!selected.length?upcoming[0]:null;
+ if(next)$('day-label').textContent='다음 QWER 일정';
+ renderList($('day-events'),next?[next]:selected,'이날은 예정된 일정이 없어요.');
+ if(restore)$('days').querySelector('[aria-pressed="true"]')?.focus();
+}
+paintCalendar();paintAgenda();
+document.querySelectorAll('[data-month]').forEach(button=>button.onclick=()=>{
+ const next=new Date(year,month-1+Number(button.dataset.month),1);
+ year=next.getFullYear();month=next.getMonth()+1;day=1;initialSelection=false;paintCalendar();
+});
+$('view-toggle').onclick=()=>{
+ view=view==='calendar'?'agenda':'calendar';
+ const listing=view==='agenda', label=listing?'달력 보기':'목록 보기';
+ $('view-toggle').title=label;$('view-toggle').setAttribute('aria-label',label);
+ $('view-toggle').innerHTML=icon(listing?'cal':'list');
+ $('calendar-view').hidden=listing;$('agenda-view').hidden=!listing;
+ if(listing)paintAgenda();
+};
+$('saved-filter').onchange=paintAgenda;
+$('agenda-search').oninput=paintAgenda;
+document.querySelectorAll('[data-page]').forEach(button=>button.onclick=()=>{
+ const page=button.dataset.page;
+ ['home','records','settings-view'].forEach(id=>$(id).hidden=id!==page);
+ document.querySelectorAll('[data-page]').forEach(item=>item.removeAttribute('aria-current'));
+ button.setAttribute('aria-current','page');
+ $('page-title').textContent={home:'QWER 일정',records:'기록', 'settings-view':'설정'}[page];
+ $('refresh-button').hidden=page!=='home';$('view-toggle').hidden=page!=='home';
+});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-save]');if(button)toggle(events.find(e=>e.id===button.dataset.save),button);});
+$('dismiss').onclick=()=>detail.close();
+$('detail-save').onclick=()=>toggle(detailEvent);
+$('detail-share').onclick=async()=>{
+ const e=detailEvent,text=e.title+'\n'+e.year+'년 '+shortDate(e)+' · '+e.place+' · '+when(e)+'\n'+appStoreURL;
+ if(navigator.share){
+  try{await navigator.share({text});return;}
+  catch(error){if(error.name==='AbortError')return;}
+ }
+ $('detail-message').textContent='공유 내용 미리보기';
+ $('share-preview').textContent=text;$('share-preview').hidden=false;
+};
+$('refresh-button').onclick=()=>{
+ const button=$('refresh-button'), status=$('sync-status');
+ button.disabled=true;status.dataset.state='busy';status.textContent='예시 일정 확인 중…';
+ setTimeout(()=>{
+  button.disabled=false;delete status.dataset.state;
+  status.textContent='예시 일정 갱신 완료';
+ },550);
+};
+</script>
+</html>
