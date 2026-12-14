@@ -2,6 +2,16 @@ import XCTest
 @testable import RockCrabDomain
 
 final class QWERScheduleItemStaticSchedulesTests: XCTestCase {
+    func testBundledResourceLoadsWithStableIDsAndTimedRows() {
+        let schedules = QWERScheduleItem.schedules
+        let reloaded = BundledQWERSchedules.load()
+
+        XCTAssertEqual(schedules.count, 138)
+        XCTAssertEqual(schedules.map(\.id), reloaded.map(\.id))
+        XCTAssertEqual(Set(schedules.map(\.id)).count, schedules.count)
+        XCTAssertEqual(schedules.first { $0.title == "ACON 2025 FESTA" }?.startTime,
+                       ISO8601DateFormatter().date(from: "2025-12-07T09:00:00Z"))
+    }
     func testStaticSchedulesAreSortedChronologically() {
         let schedules = QWERScheduleItem.schedules
 

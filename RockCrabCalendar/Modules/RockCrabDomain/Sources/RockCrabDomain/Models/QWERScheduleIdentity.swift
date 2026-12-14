@@ -5,7 +5,15 @@ public enum QWERScheduleIdentity {
     public static func remoteID(documentID: String, storedID: UUID?) -> UUID {
         if let id = storedID ?? UUID(uuidString: documentID) { return id }
 
-        var bytes = Array(SHA256.hash(data: Data("qwer:schedules:".utf8) + Data(documentID.utf8)).prefix(16))
+        return hashedID("qwer:schedules:" + documentID)
+    }
+
+    static func bundledID(key: String) -> UUID {
+        hashedID("qwer:bundle:" + key)
+    }
+
+    private static func hashedID(_ key: String) -> UUID {
+        var bytes = Array(SHA256.hash(data: Data(key.utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0f) | 0x80
         bytes[8] = (bytes[8] & 0x3f) | 0x80
         return UUID(uuid: (

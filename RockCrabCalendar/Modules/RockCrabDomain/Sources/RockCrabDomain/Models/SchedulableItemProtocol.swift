@@ -18,7 +18,7 @@ public protocol SchedulableItemProtocol: Identifiable, Codable {
     /// 시간
     var time: String { get set }
     /// 하루종일 여부
-    var isAllDay: Bool { get set }
+    var isAllDay: Bool { get }
     /// 시작 시간
     var startTime: Date? { get set }
     /// 종료 시간

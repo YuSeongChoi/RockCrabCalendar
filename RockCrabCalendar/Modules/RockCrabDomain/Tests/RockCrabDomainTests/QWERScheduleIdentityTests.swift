@@ -30,7 +30,6 @@ final class QWERScheduleIdentityTests: XCTestCase {
         var corrected = incoming
         corrected.title = "Corrected title"
         corrected.startTime = corrected.date.addingTimeInterval(3600)
-        corrected.timeStatus = .timed
         XCTAssertEqual(reconcile([corrected], previous: [cached]).first?.id, legacy.id)
     }
 

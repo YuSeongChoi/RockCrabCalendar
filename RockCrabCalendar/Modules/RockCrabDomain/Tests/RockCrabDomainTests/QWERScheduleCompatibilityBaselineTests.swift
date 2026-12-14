@@ -43,7 +43,7 @@ final class QWERScheduleCompatibilityBaselineTests: XCTestCase {
 
         XCTAssertEqual(schedule.date, eventDay)
         XCTAssertEqual(schedule.timeStatus, .timed)
-        XCTAssertNotNil(schedule.startTime)
+        XCTAssertEqual(schedule.startTime, Date(timeIntervalSince1970: 1_797_674_400))
         XCTAssertNil(schedule.endTime)
     }
 
@@ -55,6 +55,21 @@ final class QWERScheduleCompatibilityBaselineTests: XCTestCase {
         XCTAssertEqual(allDay.timeStatus, .allDay)
         XCTAssertNil(unspecified.startTime)
         XCTAssertNil(allDay.startTime)
+    }
+
+    func testExplicitUnspecifiedIgnoresStaleLegacyAndAbsoluteTimes() throws {
+        let schedule = try decode(fixture(time: "19:00", start: start, status: .unspecified))
+
+        XCTAssertEqual(schedule.timeStatus, .unspecified)
+        XCTAssertFalse(schedule.isAllDay)
+        XCTAssertNil(schedule.startTime)
+    }
+
+    func testInvalidLegacyTimeDoesNotCreateAnInstant() throws {
+        let schedule = try decode(fixture(time: "25:00"))
+
+        XCTAssertEqual(schedule.timeStatus, .unspecified)
+        XCTAssertNil(schedule.startTime)
     }
 
     func testMissingPayloadIDStillDecodesAndRemainsStableOnceCached() throws {

@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, datetime
 
-from qwer_schedule_review import KST, MODEL, Event, build_candidates, classify, load_baseline, parse_events
+from qwer_schedule_review import BASELINE, KST, Event, build_candidates, classify, load_baseline, parse_events
 from store_qwer_candidates import candidate_writes
 
 
@@ -16,7 +16,7 @@ class ScheduleReviewTests(unittest.TestCase):
 | 1월 8일<br>~ 9일 | 싱가포르 | THE THEATRE AT MEDIACORP | |
 """
         events, skipped = parse_events(page)
-        baseline = load_baseline(MODEL.read_text(encoding="utf-8"))
+        baseline = load_baseline(BASELINE.read_text(encoding="utf-8"))
         self.assertEqual(skipped, 0)
         self.assertEqual(sorted(item.day.isoformat() for item in events), [
             "2027-01-02", "2027-01-08", "2027-01-09",
