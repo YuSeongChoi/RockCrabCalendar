@@ -270,6 +270,9 @@ struct HomeMainView: View {
             let year = Calendar.current.component(.year, from: Date())
             await calendarVM.fetchHolidayOnce(baseYear: year)
         }
+        .task {
+            await scheduleVM.syncOnFirstLaunchIfNeeded()
+        }
         .onAppear {
             scheduleVM.selectedDate = calendarVM.selectedDate
             scheduleVM.loadCachedAndLocalSchedules()

@@ -57,23 +57,10 @@ public struct QWERScheduleUseCase {
         return (cached, lastFetch)
     }
 
-    // Decide whether a refresh is needed based on TTL and force flag.
-    public func shouldRefresh(
-        cacheStore: ScheduleCacheStoreProtocol,
-        now: Date = Date(),
-        cacheTTLHours: Int = 24,
-        force: Bool
-    ) -> Bool {
-        guard !force else { return true }
-        guard let lastFetch = cacheStore.loadLastFetchDate() else { return true }
-        let diff = Calendar.current.dateComponents([.hour], from: lastFetch, to: now)
-        return (diff.hour ?? cacheTTLHours) >= cacheTTLHours
-    }
-
     // Fetch schedules and update cache metadata.
     public func refreshAndCache(
         cacheStore: ScheduleCacheStoreProtocol,
-        now: Date = Date()
+        now: Date? = nil
     ) async throws -> [QWERScheduleItem] {
         let fetched = try await repository.fetchSchedule()
         let reconciled = QWERScheduleIdentity.preserveCachedIDs(
@@ -81,7 +68,7 @@ public struct QWERScheduleUseCase {
             previous: cacheStore.loadCachedSchedules() ?? []
         )
         cacheStore.saveCachedSchedules(reconciled)
-        cacheStore.saveLastFetchDate(now)
+        cacheStore.saveLastFetchDate(now ?? Date())
         return reconciled
     }
 

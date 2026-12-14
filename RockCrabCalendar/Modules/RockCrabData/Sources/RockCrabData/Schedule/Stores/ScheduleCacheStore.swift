@@ -38,6 +38,14 @@ public struct ScheduleCacheStore: ScheduleCacheStoreProtocol {
         store.set(date, forKey: AppStorageKeys.qwerScheduleLastFetchDate)
     }
 
+    @MainActor
+    public func claimInitialSyncAttempt() -> Bool {
+        let key = AppStorageKeys.qwerScheduleInitialSyncAttempted
+        guard !store.bool(forKey: key) else { return false }
+        store.set(true, forKey: key)
+        return loadLastFetchDate() == nil && loadCachedSchedules() == nil
+    }
+
     public func clearScheduleCache() {
         store.removeObject(forKey: AppStorageKeys.qwerScheduleCacheData)
         store.removeObject(forKey: AppStorageKeys.qwerScheduleLastFetchDate)
