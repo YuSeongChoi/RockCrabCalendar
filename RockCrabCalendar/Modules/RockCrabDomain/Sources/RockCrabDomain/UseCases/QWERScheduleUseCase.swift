@@ -76,9 +76,13 @@ public struct QWERScheduleUseCase {
         now: Date = Date()
     ) async throws -> [QWERScheduleItem] {
         let fetched = try await repository.fetchSchedule()
-        cacheStore.saveCachedSchedules(fetched)
+        let reconciled = QWERScheduleIdentity.preserveCachedIDs(
+            in: fetched,
+            previous: cacheStore.loadCachedSchedules() ?? []
+        )
+        cacheStore.saveCachedSchedules(reconciled)
         cacheStore.saveLastFetchDate(now)
-        return fetched
+        return reconciled
     }
 
     // Clear cached server schedules and last fetch metadata.

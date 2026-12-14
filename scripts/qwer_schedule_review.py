@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / "RockCrabCalendar/Modules/RockCrabDomain/Sources/RockCrabDomain/Models/QWERScheduleItem.swift"
+BASELINE = ROOT / "RockCrabCalendar/Modules/RockCrabDomain/Sources/RockCrabDomain/Resources/qwer-schedules.json"
 SOURCE = "https://namu.wiki/w/" + quote("QWER/공연 및 행사")
 KST = ZoneInfo("Asia/Seoul")
 TOUR_CITIES = {"홍콩": "HONG KONG", "싱가포르": "SINGAPORE"}
@@ -172,20 +172,15 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
 
 
 def load_baseline(source):
-    _, marker, schedules = source.partition("public static let schedules:")
-    blocks = re.split(r"\bQWERScheduleItem\(", schedules)[1:]
-    if not marker or not blocks:
-        raise ValueError("Swift schedule baseline not found")
+    entries = json.loads(source)
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("일정 기준 파일이 비어 있거나 목록이 아닙니다.")
     rows = []
-    for block in blocks:
-        title = re.search(r'title:\s*"([^"\n]+)"', block)
-        day = re.search(r'date:\s*simpleDateFormatter\.date\(from: "(\d{4}-\d{2}-\d{2})"\)', block)
-        place = re.search(r'place:\s*"([^"\n]*)"', block)
-        time = re.search(r'startTime:\s*simpleTimeFormatter\.date\(from: "([^"\n]+)"\)', block)
-        time = time or re.search(r'time:\s*"([^"\n]*)"', block)
-        if not all((title, day, place)):
-            raise ValueError("unsupported Swift schedule entry")
-        rows.append((date.fromisoformat(day[1]), title[1], place[1], time[1] if time else ""))
+    for item in entries:
+        fields = ("day", "title", "place", "time")
+        if not isinstance(item, dict) or not all(isinstance(item.get(key), str) for key in fields):
+            raise ValueError("일정 기준 파일의 필드 형식이 올바르지 않습니다.")
+        rows.append((date.fromisoformat(item["day"]), item["title"], item["place"], item["time"]))
     return rows
 
 
@@ -274,10 +269,10 @@ def main():
     print("# QWER 공연 일정 검토")
     print(f"\n후보 출처: [나무위키 공연 및 행사]({SOURCE})")
     print("\n공식 확인: [Weverse 공지](https://weverse.io/qwer/notice) · [네이버 공식 카페 일정](https://cafe.naver.com/f-e/cafes/30157532/menus/130)")
-    print("\nSwift 목록과 날짜·제목·장소를 비교합니다. 시작 시각과 Firestore 등록 여부는 발행 전에 별도로 확인하세요.")
+    print("\n번들 일정과 날짜·제목·장소를 비교합니다. 시작 시각과 Firestore 등록 여부는 발행 전에 별도로 확인하세요.")
 
     try:
-        baseline = load_baseline(MODEL.read_text(encoding="utf-8"))
+        baseline = load_baseline(BASELINE.read_text(encoding="utf-8"))
         markdown = args.markdown.read_text(encoding="utf-8") if args.markdown else fetch_markdown()
         collected_at = datetime.now(KST)
         unresolved = []

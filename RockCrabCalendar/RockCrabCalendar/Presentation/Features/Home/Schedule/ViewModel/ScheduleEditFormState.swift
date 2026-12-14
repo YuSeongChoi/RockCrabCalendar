@@ -91,7 +91,7 @@ struct ScheduleEditFormState {
         }
     }
 
-    func buildQWERSchedule(id: UUID? = nil) -> QWERScheduleItem {
+    func buildQWERSchedule(id: UUID? = nil, remoteDocumentID: String? = nil) -> QWERScheduleItem {
         let normalizedStartTime = qwerTimeStatus == .timed ? startTime : nil
         let normalizedEndTime = qwerTimeStatus == .timed ? endTime : nil
         let formatter = DateFormatter()
@@ -115,7 +115,8 @@ struct ScheduleEditFormState {
             shouldNotify: qwerTimeStatus == .timed ? shouldNotify : false,
             notificationLeadTime: qwerTimeStatus == .timed && shouldNotify ? notificationLeadTime : nil,
             members: QWERMember.fixedSorted(Array(selectedMembers)),
-            category: category
+            category: category,
+            remoteDocumentID: remoteDocumentID
         )
     }
 

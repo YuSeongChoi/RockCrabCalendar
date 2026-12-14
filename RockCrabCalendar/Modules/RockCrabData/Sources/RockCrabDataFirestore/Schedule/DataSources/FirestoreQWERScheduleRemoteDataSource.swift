@@ -30,13 +30,24 @@ public actor FirestoreQWERScheduleRemoteDataSource: QWERScheduleRemoteDataSource
 
     public func fetchSchedules() async throws -> [QWERScheduleItem] {
         let snapshot = try await db.collection(collection).getDocuments()
-        return snapshot.documents.compactMap { document in
-            try? document.data(as: QWERScheduleItem.self)
+        var schedules: [QWERScheduleItem] = []
+        for document in snapshot.documents {
+            do {
+                var item = try document.data(as: QWERScheduleItem.self)
+                let storedID = (document.get("id") as? String).flatMap(UUID.init(uuidString:))
+                item.id = QWERScheduleIdentity.remoteID(documentID: document.documentID, storedID: storedID)
+                item.remoteDocumentID = document.documentID
+                schedules.append(item)
+            } catch {
+                AppLogger.error("공개 일정 디코딩 실패: 기존 캐시를 유지합니다.", category: .qwerService)
+                throw error
+            }
         }
+        return schedules
     }
 
     public func saveSchedule(_ schedule: QWERScheduleItem) async throws {
-        let docId = stableDocumentID(for: schedule)
+        let docId = schedule.remoteDocumentID ?? legacyDocumentID(for: schedule)
         let data = schedule.asDictionary
         let docRef = db.collection(collection).document(docId)
         let snapshot = try await docRef.getDocument()
@@ -55,7 +66,7 @@ public actor FirestoreQWERScheduleRemoteDataSource: QWERScheduleRemoteDataSource
     }
 
     public func updateSchedule(_ schedule: QWERScheduleItem) async throws {
-        let docId = stableDocumentID(for: schedule)
+        let docId = schedule.remoteDocumentID ?? legacyDocumentID(for: schedule)
         let data = schedule.asDictionary
         try await db.collection(collection)
             .document(docId)
@@ -69,7 +80,7 @@ public actor FirestoreQWERScheduleRemoteDataSource: QWERScheduleRemoteDataSource
         guard !schedules.isEmpty else { return }
 
         let payloads: [(docId: String, data: [String: Any])] = schedules.map { s in
-            let docId = stableDocumentID(for: s)
+            let docId = s.remoteDocumentID ?? legacyDocumentID(for: s)
             return (docId, s.asDictionary)
         }
 
@@ -80,8 +91,12 @@ public actor FirestoreQWERScheduleRemoteDataSource: QWERScheduleRemoteDataSource
     }
 
     public func deleteSchedule(_ schedule: QWERScheduleItem) async throws {
+        if let documentID = schedule.remoteDocumentID {
+            try await db.collection(collection).document(documentID).delete()
+            return
+        }
         let idUUID = schedule.id.uuidString
-        let idStable = stableDocumentID(for: schedule)
+        let idStable = legacyDocumentID(for: schedule)
         let col = db.collection(collection)
 
         // Try delete by UUID-based id
@@ -98,7 +113,7 @@ public actor FirestoreQWERScheduleRemoteDataSource: QWERScheduleRemoteDataSource
     }
 
     // Firestore 문서 ID를 안정적으로 생성 (날짜+제목+장소+카테고리 기반 해시)
-    private func stableDocumentID(for s: QWERScheduleItem) -> String {
+    private func legacyDocumentID(for s: QWERScheduleItem) -> String {
         // 날짜는 yyyy-MM-dd 로 고정
         let dateKey = dateFormatter.string(from: s.date)
         // 제목/장소는 소문자 + 트리밍 + 내부 공백을 단일 공백으로 정규화

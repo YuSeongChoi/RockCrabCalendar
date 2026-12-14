@@ -17,7 +17,8 @@ let package = Package(
         .target(
             name: "RockCrabDomain",
             dependencies: ["RockCrabShared"],
-            path: "Sources/RockCrabDomain"
+            path: "Sources/RockCrabDomain",
+            resources: [.copy("Resources/qwer-schedules.json")]
         ),
         .testTarget(
             name: "RockCrabDomainTests",
