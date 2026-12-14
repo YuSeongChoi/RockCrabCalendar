@@ -44,7 +44,8 @@ final class QWERScheduleViewModel {
     }
 
     static let localChangeSubject = PassthroughSubject<LocalChangeEvent, Never>()
-    private var isFetching = false
+    private(set) var isFetching = false
+    private(set) var didFailServerSync = false
 
     private func reloadWidgetTimelines() {
         #if canImport(WidgetKit)
@@ -199,10 +200,9 @@ final class QWERScheduleViewModel {
             let locals = await self.useCase.fetchLocalOnly()
             let latest = self.useCase.loadCache(cacheStore: self.cacheStore)
             self.lastFetchedAt = latest.lastFetchedAt
-            self.schedules = self.mergeLocalSchedules(
-                base: latest.schedules ?? QWERScheduleItem.schedules,
-                locals: locals
-            )
+            let lowerBound = QWERScheduleRetention.earliestPublicDate(now: Date())
+            let base = latest.schedules ?? QWERScheduleItem.schedules.filter { $0.date >= lowerBound }
+            self.schedules = self.mergeLocalSchedules(base: base, locals: locals)
         }
     }
 
@@ -212,6 +212,7 @@ final class QWERScheduleViewModel {
     func syncServerSchedules() async -> Bool {
         guard !isFetching else { return false }
         isFetching = true
+        didFailServerSync = false
         defer { isFetching = false }
 
         do {
@@ -222,6 +223,7 @@ final class QWERScheduleViewModel {
             reloadWidgetTimelines()
             return true
         } catch {
+            didFailServerSync = true
             AppLogger.error("전체 스케줄 가져오기 실패: \(error.localizedDescription)", category: .scheduleVM)
             return false
         }

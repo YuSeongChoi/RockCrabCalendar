@@ -29,7 +29,10 @@ public actor FirestoreQWERScheduleRemoteDataSource: QWERScheduleRemoteDataSource
     public init() {}
 
     public func fetchSchedules() async throws -> [QWERScheduleItem] {
-        let snapshot = try await db.collection(collection).getDocuments()
+        let lowerBound = QWERScheduleRetention.earliestPublicDate(now: Date())
+        let snapshot = try await db.collection(collection)
+            .whereField("date", isGreaterThanOrEqualTo: Timestamp(date: lowerBound))
+            .getDocuments(source: .server)
         var schedules: [QWERScheduleItem] = []
         for document in snapshot.documents {
             do {

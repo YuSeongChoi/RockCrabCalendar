@@ -54,15 +54,15 @@ struct SettingsView: View {
 
                         actionButton(
                             title: "서버에 저장된 스케줄 가져오기",
-                            isLoading: isSyncingServer,
-                            isDisabled: isSyncingServer || isClearingFetched,
+                            isLoading: isSyncingServer || scheduleVM.isFetching,
+                            isDisabled: isSyncingServer || isClearingFetched || scheduleVM.isFetching,
                             action: syncServerSchedules
                         )
 
                         actionButton(
                             title: "가져온 스케줄 삭제하기",
                             isLoading: isClearingFetched,
-                            isDisabled: isSyncingServer || isClearingFetched,
+                            isDisabled: isSyncingServer || isClearingFetched || scheduleVM.isFetching,
                             action: { showClearConfirmAlert = true }
                         )
 

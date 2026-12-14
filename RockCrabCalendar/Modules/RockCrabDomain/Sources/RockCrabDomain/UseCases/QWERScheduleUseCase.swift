@@ -52,7 +52,10 @@ public struct QWERScheduleUseCase {
     public func loadCache(
         cacheStore: ScheduleCacheStoreProtocol
     ) -> (schedules: [QWERScheduleItem]?, lastFetchedAt: Date?) {
-        let cached = cacheStore.loadCachedSchedules()
+        let lowerBound = QWERScheduleRetention.earliestPublicDate(now: Date())
+        let cached = cacheStore.loadCachedSchedules()?.filter {
+            $0.remoteDocumentID == nil || $0.date >= lowerBound
+        }
         let lastFetch = cacheStore.loadLastFetchDate()
         return (cached, lastFetch)
     }
