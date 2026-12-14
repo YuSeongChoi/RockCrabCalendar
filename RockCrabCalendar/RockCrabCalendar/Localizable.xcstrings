@@ -334,6 +334,16 @@
         }
       }
     },
+    "다음 QWER 일정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next QWER event"
+          }
+        }
+      }
+    },
     "마지막 가져오기: %@" : {
       "extractionState" : "stale",
       "localizations" : {
