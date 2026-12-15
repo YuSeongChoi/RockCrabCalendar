@@ -13,7 +13,7 @@ import RockCrabShared
 
 @main
 struct RockCrabCalendarApp: App {
-    private static let appStoreURL = URL(string: "https://apps.apple.com/app/id6752741744")!
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/id6752741744")!
 
     private enum AppTab: Hashable {
         case home

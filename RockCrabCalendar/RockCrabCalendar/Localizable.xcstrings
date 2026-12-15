@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "일정 공유" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share event" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定を共有" } }
+      }
+    },
     "%@ 시작까지 %lld분 남았어요." : {
       "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@の開始まであと%2$lld分です。" } }, "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ starts in %2$lld minutes." } } }
     },

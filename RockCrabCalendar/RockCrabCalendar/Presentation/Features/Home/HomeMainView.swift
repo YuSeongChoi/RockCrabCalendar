@@ -405,6 +405,14 @@ private extension HomeMainView {
                     logScheduleEditOpen(.editQWER(item))
                     navigationPath.append(.editSchedule(mode: .editQWER(item)))
                 }
+                ShareLink(item: QWERScheduleShareText.make(
+                    for: item,
+                    locale: AppLocalization.locale,
+                    storeURL: RockCrabCalendarApp.appStoreURL
+                )) {
+                    Label("일정 공유", systemImage: "square.and.arrow.up")
+                }
+                .accessibilityIdentifier("qwerScheduleShare")
             }
             .navigationTitle("일정 상세")
             .navigationBarTitleDisplayMode(.inline)
