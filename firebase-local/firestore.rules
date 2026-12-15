@@ -109,10 +109,11 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/scheduleCandidates/$(scheduleId))
         && matchesApproval(request.resource.data,
           getAfter(/databases/$(database)/documents/scheduleReviews/$(scheduleId)).data);
-      allow create: if hasRole('publisher')
+      allow create: if hasRole('collector')
         && get(/databases/$(database)/documents/scheduleAutomation/publication).data.enabled == true
         && scheduleId.matches('^[a-f0-9]{64}$')
         && !existsAfter(/databases/$(database)/documents/scheduleReviews/$(scheduleId))
+        && exists(/databases/$(database)/documents/scheduleCandidates/$(scheduleId))
         && matchesAutomaticPublication(request.resource.data,
           get(/databases/$(database)/documents/scheduleCandidates/$(scheduleId)).data);
     }

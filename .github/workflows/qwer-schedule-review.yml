@@ -57,8 +57,8 @@ jobs:
         env:
           FIREBASE_PROJECT_ID: ${{ vars.QWER_FIREBASE_PROJECT_ID }}
           FIREBASE_WEB_API_KEY: ${{ secrets.QWER_FIREBASE_WEB_API_KEY }}
-          QWER_PUBLISHER_EMAIL: ${{ secrets.QWER_PUBLISHER_EMAIL }}
-          QWER_PUBLISHER_PASSWORD: ${{ secrets.QWER_PUBLISHER_PASSWORD }}
+          QWER_COLLECTOR_EMAIL: ${{ secrets.QWER_COLLECTOR_EMAIL }}
+          QWER_COLLECTOR_PASSWORD: ${{ secrets.QWER_COLLECTOR_PASSWORD }}
         run: python3 -B scripts/publish_qwer_schedules.py "$RUNNER_TEMP/qwer-publish.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload review notification fingerprints
         if: steps.store.outcome == 'success' && github.event_name == 'schedule'

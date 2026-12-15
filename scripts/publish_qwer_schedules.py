@@ -1,4 +1,4 @@
-"""Create public QWER schedules with a separate, restricted Firebase account."""
+"""Create eligible public QWER schedules using the restricted collector account."""
 
 import argparse
 import json
@@ -52,9 +52,9 @@ def main():
             db_host = "http://127.0.0.1:8080" if args.emulator else "https://firestore.googleapis.com"
             query = urlencode({"key": os.environ["FIREBASE_WEB_API_KEY"]})
             auth = post(f"{auth_host}/v1/accounts:signInWithPassword?{query}", {
-                "email": os.environ["QWER_PUBLISHER_EMAIL"],
-                "password": os.environ["QWER_PUBLISHER_PASSWORD"], "returnSecureToken": True,
-            }, "발행 계정 인증")
+                "email": os.environ["QWER_COLLECTOR_EMAIL"],
+                "password": os.environ["QWER_COLLECTOR_PASSWORD"], "returnSecureToken": True,
+            }, "수집 계정 인증")
             post(f"{db_host}/v1/{root}:commit", {"writes": writes}, "신규 공개 일정 발행", auth["idToken"])
     except (KeyError, ValueError, TypeError, OSError) as error:
         print(f"자동 발행 실패: {str(error) if type(error) is ValueError else type(error).__name__}", file=sys.stderr)
