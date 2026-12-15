@@ -4,6 +4,7 @@ public enum AppLanguageOption: String, CaseIterable, Codable, Identifiable {
     case system
     case korean
     case english
+    case japanese
 
     public var id: String { rawValue }
 
@@ -15,6 +16,8 @@ public enum AppLanguageOption: String, CaseIterable, Codable, Identifiable {
             return "ko"
         case .english:
             return "en"
+        case .japanese:
+            return "ja"
         }
     }
 
@@ -26,6 +29,8 @@ public enum AppLanguageOption: String, CaseIterable, Codable, Identifiable {
             return "한국어"
         case .english:
             return "English"
+        case .japanese:
+            return "日本語"
         }
     }
 

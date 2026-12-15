@@ -201,7 +201,7 @@ struct RockCrabCalendarApp: App {
     }
 
     private var updatePromptTitle: String {
-        AppLocalization.localized(ko: "업데이트 가능", en: "Update Available")
+        AppLocalization.localized(ko: "업데이트 가능", en: "Update Available", ja: "アップデートできます")
     }
 
     private var updatePromptMessage: String {
@@ -209,18 +209,19 @@ struct RockCrabCalendarApp: App {
         return String.localizedStringWithFormat(
             AppLocalization.localized(
                 ko: "새 버전 %@가 출시되었습니다. 지금 업데이트할까요?",
-                en: "Version %@ is available. Update now?"
+                en: "Version %@ is available. Update now?",
+                ja: "バージョン%@が公開されました。今すぐアップデートしますか？"
             ),
             prompt.latestVersion
         )
     }
 
     private var updateLaterTitle: String {
-        AppLocalization.localized(ko: "나중에", en: "Later")
+        AppLocalization.localized(ko: "나중에", en: "Later", ja: "あとで")
     }
 
     private var updateNowTitle: String {
-        AppLocalization.localized(ko: "업데이트", en: "Update")
+        AppLocalization.localized(ko: "업데이트", en: "Update", ja: "アップデート")
     }
 
     private func tabLabel(for tab: AppTab) -> String {

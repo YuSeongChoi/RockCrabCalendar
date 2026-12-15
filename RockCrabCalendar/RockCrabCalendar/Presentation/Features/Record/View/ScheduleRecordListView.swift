@@ -133,7 +133,7 @@ struct ScheduleRecordListView: View {
     }
 
     private var recordListTitle: String {
-        AppLocalization.localized(ko: "기록", en: "Records")
+        AppLocalization.localized(ko: "기록", en: "Records", ja: "記録")
     }
 
     private func monthTitle(for date: Date) -> String {

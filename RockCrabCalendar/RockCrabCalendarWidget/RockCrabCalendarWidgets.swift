@@ -42,11 +42,11 @@ private struct WidgetRootView: View {
         let hiddenCount = max(0, todayItems.count - visibleItems.count)
 
         return VStack(alignment: .leading, spacing: 3) {
-            Text(AppLocalization.localized(ko: "오늘", en: "Today"))
+            Text(AppLocalization.localized(ko: "오늘", en: "Today", ja: "今日"))
                 .font(.headline)
 
             if visibleItems.isEmpty {
-                Text(AppLocalization.localized(ko: "일정 없음", en: "No schedules"))
+                Text(AppLocalization.localized(ko: "일정 없음", en: "No schedules", ja: "予定なし"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -68,7 +68,7 @@ private struct WidgetRootView: View {
                 if hiddenCount > 0 {
                     HStack {
                         Spacer()
-                        Text(AppLocalization.prefersEnglish ? "\(hiddenCount) more" : "외 \(hiddenCount)개 일정")
+                        Text(AppLocalization.localized(ko: "외 \(hiddenCount)개 일정", en: "\(hiddenCount) more", ja: "ほか\(hiddenCount)件"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
@@ -93,7 +93,7 @@ private struct WidgetRootView: View {
             let cellHeight = max(rowMinHeight, min(58, available))
 
             VStack(alignment: .leading, spacing: verticalSpacing) {
-                Text(AppLocalization.localized(ko: "이번 주", en: "This Week"))
+                Text(AppLocalization.localized(ko: "이번 주", en: "This Week", ja: "今週"))
                     .font(.headline)
                     .frame(height: headerHeight, alignment: .topLeading)
                 HStack(spacing: 0) {
@@ -284,8 +284,8 @@ private struct WidgetRootView: View {
     }
 
     private func timeText(for item: CalendarWidgetScheduleSummary) -> String {
-        if item.isAllDay { return AppLocalization.localized(ko: "하루종일", en: "All Day") }
-        guard let start = item.startTime else { return AppLocalization.localized(ko: "시간 미정", en: "Time TBD") }
+        if item.isAllDay { return AppLocalization.localized(ko: "하루종일", en: "All Day", ja: "終日") }
+        guard let start = item.startTime else { return AppLocalization.localized(ko: "시간 미정", en: "Time TBD", ja: "時間未定") }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         formatter.locale = AppLocalization.locale
@@ -375,8 +375,8 @@ private struct TodayWidget: Widget {
             WidgetRootView(entry: entry)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("오늘 일정")
-        .description("오늘 일정을 빠르게 확인합니다.")
+        .configurationDisplayName(AppLocalization.localized(ko: "오늘 일정", en: "Today's Schedule", ja: "今日の予定"))
+        .description(AppLocalization.localized(ko: "오늘 일정을 빠르게 확인합니다.", en: "Check today's schedule at a glance.", ja: "今日の予定をひと目で確認できます。"))
         .supportedFamilies([.systemSmall])
     }
 }
@@ -389,8 +389,8 @@ private struct WeekWidget: Widget {
             WidgetRootView(entry: entry)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("이번 주 일정")
-        .description("이번 주 캘린더를 확인합니다.")
+        .configurationDisplayName(AppLocalization.localized(ko: "이번 주 일정", en: "This Week's Schedule", ja: "今週の予定"))
+        .description(AppLocalization.localized(ko: "이번 주 캘린더를 확인합니다.", en: "Check this week's calendar.", ja: "今週のカレンダーを確認できます。"))
         .supportedFamilies([.systemMedium])
     }
 }
@@ -403,8 +403,8 @@ private struct MonthWidget: Widget {
             WidgetRootView(entry: entry)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("이번 달 일정")
-        .description("이번 달 캘린더를 확인합니다.")
+        .configurationDisplayName(AppLocalization.localized(ko: "이번 달 일정", en: "This Month's Schedule", ja: "今月の予定"))
+        .description(AppLocalization.localized(ko: "이번 달 캘린더를 확인합니다.", en: "Check this month's calendar.", ja: "今月のカレンダーを確認できます。"))
         .supportedFamilies([.systemLarge])
     }
 }
