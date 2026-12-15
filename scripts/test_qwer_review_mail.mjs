@@ -57,7 +57,7 @@ test('disabled and waiting do not email; manual runs do not satisfy the schedule
   missing.check();
   missing.check();
   assert.equal(missing.mail.length, 1);
-  assert.match(missing.mail[0][1], /실행 기록 없음/);
+  assert.match(missing.mail[0][1], /아직 실행 확인 안 됨/);
 });
 
 test('failed and delayed runs are not mistaken for success', () => {

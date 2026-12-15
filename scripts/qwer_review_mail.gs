@@ -95,7 +95,7 @@ function checkQwerSchedule() {
       return alert('monitor', '예약 상태를 조회하지 못했습니다');
     }
     if (result.kind === 'waiting') return;
-    if (result.kind === 'missing') return alert('missing', '11시 기준 10시 18분 예약 실행 기록 없음');
+    if (result.kind === 'missing') return alert('missing', '11시 기준 아직 실행 확인 안 됨');
     if (result.kind === 'delayed') return alert('delayed', '11시 기준 예약 수집 미완료');
     if (result.kind === 'failed') {
       return alert('failed', '예약 수집 실패 또는 취소', 'https://github.com/' + REPO + '/actions/runs/' + result.run.id);
@@ -137,10 +137,16 @@ function previewQwerMail() {
   const minute = Number(Utilities.formatDate(now, 'Asia/Seoul', 'HH')) * 60
     + Number(Utilities.formatDate(now, 'Asia/Seoul', 'mm'));
   const query = '/workflows/qwer-schedule-review.yml/runs?event=schedule&branch=main&per_page=10';
-  const result = scheduledResult(day, minute, githubJson(query, token).workflow_runs);
+  const runs = githubJson(query, token).workflow_runs;
+  const result = scheduledResult(day, minute, runs);
   console.log('Scheduled run status: ' + result.kind);
-  if (result.kind === 'success') {
-    console.log(reviewChanges(readFingerprints(result.run.id, token),
+  const run = result.kind === 'success' ? result.run : runs.find(r =>
+    r.event === 'schedule' && r.head_branch === 'main' && r.status === 'completed'
+      && r.conclusion === 'success' && Date.now() - Date.parse(r.created_at) < 86400000
+      && Date.parse(r.created_at) <= Date.now());
+  if (run) {
+    if (result.kind !== 'success') console.log('Checking the latest successful run for preview only.');
+    console.log(reviewChanges(readFingerprints(run.id, token),
       PropertiesService.getScriptProperties().getProperties()));
   }
 }
