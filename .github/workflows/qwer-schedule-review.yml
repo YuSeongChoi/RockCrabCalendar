@@ -37,13 +37,29 @@ jobs:
           FIREBASE_WEB_API_KEY: ${{ secrets.QWER_FIREBASE_WEB_API_KEY }}
           QWER_COLLECTOR_EMAIL: ${{ secrets.QWER_COLLECTOR_EMAIL }}
           QWER_COLLECTOR_PASSWORD: ${{ secrets.QWER_COLLECTOR_PASSWORD }}
+          QWER_AUTO_PUBLISH_ENABLED: ${{ vars.QWER_AUTO_PUBLISH_ENABLED }}
         run: |
           if [ "$FIREBASE_PROJECT_ID" != "rockcrabcalendar-9e261" ]; then
             exit 1
           fi
           curl -fsS --max-time 20 "https://firestore.googleapis.com/v1/projects/$FIREBASE_PROJECT_ID/databases/(default)/documents/schedules?pageSize=500" -o "$RUNNER_TEMP/qwer-public.json"
-          python3 -B scripts/preview_qwer_rollout.py "$RUNNER_TEMP/qwer-candidates.json" "$RUNNER_TEMP/qwer-public.json" --review-output "$RUNNER_TEMP/qwer-review.json" --notification-output "$RUNNER_TEMP/qwer-notification.json" >> "$GITHUB_STEP_SUMMARY"
+          args=()
+          if [ "$QWER_AUTO_PUBLISH_ENABLED" = "true" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            args+=(--publish-output "$RUNNER_TEMP/qwer-publish.json")
+          fi
+          python3 -B scripts/preview_qwer_rollout.py "$RUNNER_TEMP/qwer-candidates.json" "$RUNNER_TEMP/qwer-public.json" --review-output "$RUNNER_TEMP/qwer-review.json" --notification-output "$RUNNER_TEMP/qwer-notification.json" "${args[@]}" >> "$GITHUB_STEP_SUMMARY"
           python3 -B scripts/store_qwer_candidates.py "$RUNNER_TEMP/qwer-review.json" >> "$GITHUB_STEP_SUMMARY" 2>&1
+          if [ -f "$RUNNER_TEMP/qwer-publish.json" ]; then
+            python3 -B scripts/store_qwer_candidates.py "$RUNNER_TEMP/qwer-publish.json" --mark-publishable >> "$GITHUB_STEP_SUMMARY" 2>&1
+          fi
+      - name: Publish eligible new tours
+        if: steps.store.outcome == 'success' && github.event_name == 'schedule' && vars.QWER_AUTO_PUBLISH_ENABLED == 'true'
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.QWER_FIREBASE_PROJECT_ID }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.QWER_FIREBASE_WEB_API_KEY }}
+          QWER_PUBLISHER_EMAIL: ${{ secrets.QWER_PUBLISHER_EMAIL }}
+          QWER_PUBLISHER_PASSWORD: ${{ secrets.QWER_PUBLISHER_PASSWORD }}
+        run: python3 -B scripts/publish_qwer_schedules.py "$RUNNER_TEMP/qwer-publish.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload review notification fingerprints
         if: steps.store.outcome == 'success' && github.event_name == 'schedule'
         uses: actions/upload-artifact@v4

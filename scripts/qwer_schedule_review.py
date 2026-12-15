@@ -39,6 +39,7 @@ class Event:
     day: date
     place: str
     note: str
+    explicit_tbd_tour: bool = False
 
 
 def fetch_markdown():
@@ -165,7 +166,10 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
         ) else ""
         if len(days) > 1 and table == "event" and not note:
             note = "행사 기간 중 실제 출연일 확인"
-        events.update(Event(title, day, place, note) for day in days)
+        explicit_tbd = table == "tour" and not note and len(cells) == 4 and cells[3] in {
+            "시간 미정", "시작 시간 미정", "시작 시각 미정", "공연 시간 미정",
+        }
+        events.update(Event(title, day, place, note, explicit_tbd) for day in days)
     if not recognized_tables or not events:
         raise ValueError("나무위키 공연 표 형식 또는 날짜를 확인하세요.")
     return events, skipped
@@ -217,7 +221,7 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
     candidates = []
     for (day, title), rows in sorted(groups.items()):
         identifier = "\n".join((SOURCE, day, title))
-        observations = sorted(rows, key=lambda row: (row.title, row.place, row.note))
+        observations = sorted(rows, key=lambda row: (row.title, row.place, row.note, row.explicit_tbd_tour))
         event = observations[0]
         places = {normalized(row.place) for row in observations if row.place}
         reasons = {row.note for row in observations if row.note}
@@ -233,7 +237,11 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
             "title": event.title,
             "place": place or None,
             "classification": "확인 필요" if reasons else classify(event, baseline),
-            "reviewReasons": sorted(reasons or {"시작 시각 확인"}),
+            **({"timeStatus": "unspecified"} if place and not reasons
+               and all(row.explicit_tbd_tour for row in observations) else {}),
+            "reviewReasons": sorted(reasons or (set() if place and all(
+                row.explicit_tbd_tour for row in observations
+            ) else {"시작 시각 확인"})),
             "observations": [
                 {"title": row.title, "place": row.place or None, "reviewReason": row.note or None}
                 for row in observations

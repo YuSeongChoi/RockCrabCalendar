@@ -91,6 +91,32 @@ const reviewWrite = (state, approver) => ({
     updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }],
 });
 const commit = (auth, ...writes) => request(':commit', auth, 'POST', { writes });
+const publisher = token('publisher-fixture');
+assert.equal(await put('scheduleRoles/publisher-fixture', 'owner', { role: string('publisher') }), 200);
+const autoKey = 'c'.repeat(64);
+const autoDate = { timestampValue: '2098-12-31T15:00:00Z' };
+const autoTitle = string('QWER 2nd TOUR Singapore');
+const autoPlace = string('Theatre');
+assert.equal(await commit(collector, {
+  update: { name: ref('scheduleCandidates/' + autoKey), fields: {
+    ...fields, localDate: string('2099-01-01'), title: autoTitle, place: autoPlace, explicitTbdDate: autoDate,
+  } },
+  updateTransforms: [{ fieldPath: 'collectedAt', setToServerValue: 'REQUEST_TIME' }],
+}), 200);
+const automatic = { update: { name: ref('schedules/' + autoKey), fields: {
+  title: autoTitle, place: autoPlace, date: autoDate, category: string('공연'), time: string(''),
+  timeStatus: string('unspecified'), isAllDay: { booleanValue: false }, shouldNotify: { booleanValue: false },
+  members: { arrayValue: {} },
+} }, currentDocument: { exists: false } };
+assert.equal(await commit(publisher, automatic), 403, 'off by default');
+assert.equal(await put('scheduleAutomation/publication', 'owner', { enabled: { booleanValue: true } }), 200);
+assert.equal(await commit(collector, automatic), 403);
+assert.equal(await commit(reader, automatic), 403);
+assert.equal(await commit(publisher, { ...automatic, update: { ...automatic.update,
+  fields: { ...automatic.update.fields, title: string('Unmatched') } } }), 403);
+assert.equal(await commit(publisher, automatic), 200);
+assert.notEqual(await commit(publisher, automatic), 200);
+assert.equal(await request('/schedules/' + autoKey, publisher, 'DELETE'), 403);
 const review = (auth, state = 'held') => commit(auth, reviewWrite(state));
 assert.equal(await review(admin), 200);
 assert.equal(await review(admin, 'pending'), 200);

@@ -2,9 +2,29 @@ import unittest
 from datetime import date
 
 from preview_qwer_rollout import notification_status, preview, public_events
+from publish_qwer_schedules import publication_writes
+from qwer_schedule_review import KST, build_candidates, parse_events
+from datetime import datetime
 
 
 class RolloutPreviewTests(unittest.TestCase):
+    def test_only_explicit_time_unknown_tour_can_be_written(self):
+        page = """
+## 2027년
+| QWER 2nd TOUR |
+| 날짜 | 국가 및 도시 | 장소 | 비고 |
+| 1월 8일 | 싱가포르 | Theatre | 시작 시각 미정 |
+| 1월 9일 | 도쿄 | Venue | |
+"""
+        events, _ = parse_events(page)
+        rows = build_candidates(events, [], datetime(2026, 12, 15, tzinfo=KST))
+        self.assertEqual([r["decision"] for r in preview(rows, [], date(2026, 12, 15))], ["add", "hold"])
+        writes = publication_writes({"schemaVersion": 1, "candidates": rows[:1]}, "root")
+        self.assertEqual(writes[0]["currentDocument"], {"exists": False})
+        self.assertEqual(writes[0]["update"]["fields"]["date"], {"timestampValue": "2027-01-07T15:00:00Z"})
+        with self.assertRaises(ValueError):
+            publication_writes({"schemaVersion": 1, "candidates": rows[1:]}, "root")
+
     def test_notification_fingerprints_hide_content_and_ignore_reason_order(self):
         key = "a" * 64
         rows = {"schemaVersion": 1, "candidates": [{"id": key, "title": "Private", "reviewReasons": ["A", "B"]}]}
