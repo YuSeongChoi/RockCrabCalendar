@@ -35,6 +35,11 @@ struct ScheduleListView: View {
     
     var body: some View {
         VStack(spacing: 8) {
+            HomeScheduleHeader(
+                title: "일정 목록",
+                lastFetchedAt: scheduleVM.lastFetchedAt,
+                didFailServerSync: scheduleVM.didFailServerSync
+            )
             Toggle("관심 일정만", isOn: $favoritesOnly)
                 .font(.subheadline)
                 .padding(.horizontal, 12)
