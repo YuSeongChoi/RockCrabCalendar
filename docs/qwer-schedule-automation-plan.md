@@ -108,6 +108,13 @@ npx --yes firebase-tools emulators:exec --only auth,firestore --project demo-roc
 - 테스트 순서: 아티팩트 워크플로를 먼저 반영한 뒤 `previewQwerMail`로 이벤트와 아티팩트 조회를 확인한다. 이 함수는 메일을 보내거나 중복 상태를 변경하지 않는다. 그 후에만 `QWER_MAIL_ENABLED=true`를 지정하고 운영자가 `installQwerTrigger`를 실행해 발송과 트리거 권한을 승인한다. 정지는 속성을 끄거나 트리거를 삭제한다. 운영 자동 발행과는 독립적이다.
 - [Apps Script 할당량](https://developers.google.com/apps-script/guides/services/quotas)과 [시간 트리거](https://developers.google.com/apps-script/guides/triggers/installable#time-driven_triggers)를 사용한다. MailApp 잔여 할당량이 없으면 유료 발송으로 전환하지 않는다.
 
+### 제한형 자동 발행 운영 전환
+
+- 첫 범위: 인식된 월드 투어 표에서 날짜와 장소가 확정되고 비고에 시작 시각 미정이 명시된 **내일 이후** 신규 회차만 실행당 최대 5건 추가한다. 빈 셀·확정 시각·미해석·취소/연기·기존 일정과 충돌하는 후보는 수동 검토에 남긴다. 참여 멤버를 추정하지 않는다.
+- 사전 점검: 실제 수집된 결과를 읽기 전용으로 대조하고 기존 공개 일정과 후보가 기대대로 분리되는지 확인한다. 운영 활성 Firestore 규칙과 수동 발행 경로를 점검한 뒤 규칙을 게시한다. 수집 계정 및 관리자 계정은 유지한다.
+- 운영 준비: 기존 `collector` 역할과 `QWER_COLLECTOR_EMAIL`·`QWER_COLLECTOR_PASSWORD`를 재사용한다. 새 계정이나 관리자 권한은 필요 없다. 활성화에는 GitHub 변수 `QWER_AUTO_PUBLISH_ENABLED=true`와 Firestore 문서 `scheduleAutomation/publication`의 `enabled: true`가 둘 다 필요하다. 둘 중 하나를 끄면 발행을 중단하고 후보 수집은 유지한다. 워크플로의 수동 실행은 자동 발행하지 않는다.
+- 수집 계정은 공개 일정 수정·삭제나 관리자 검토 기록 작성이 불가능하다. 신규 공개 문서는 이미 저장한 비공개 후보와 같은 ID를 쓰며 덮어쓰지 않는다. 운영자가 이미 검토한 후보는 자동 발행하지 않는다. 발행을 켜면 수집 계정의 자격 증명 노출 시 제한된 범위의 신규 공개 추가도 가능해진다. 메일 실발송은 이 설정과 별개다.
+
 - [나무위키 QWER 공연 및 행사](https://namu.wiki/w/QWER/공연%20및%20행사), [문서 라이선스](https://creativecommons.org/licenses/by-nc-sa/2.0/kr/)
 - [QWER 공식 Weverse 공지](https://weverse.io/qwer/notice), [네이버 공식 카페 일정](https://cafe.naver.com/f-e/cafes/30157532/menus/130)
 - [Firecrawl 무료 플랜](https://www.firecrawl.dev/pricing), [GitHub Actions 요금](https://docs.github.com/en/actions/concepts/billing-and-usage), [예약 실행 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)

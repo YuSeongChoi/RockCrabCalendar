@@ -37,6 +37,7 @@ def corroborated_tour_date(event, row, keys, key, place):
 
 def preview(candidates, public, today):
     keys = Counter((row.get("localDate"), title_key(row["title"])) for row in candidates)
+    venues = Counter((row.get("localDate"), normalized(row.get("place") or "")) for row in candidates)
     results = []
     for row in candidates:
         day, title = row.get("localDate"), row["title"]
@@ -56,6 +57,8 @@ def preview(candidates, public, today):
             result = ("hold", "같은 날 여러 회차 또는 중복 후보")
         elif len(exact) == 1:
             result = ("skip", "공개 일정과 같은 날짜·제목·장소")
+        elif venues[day, place] > 1:
+            result = ("hold", "같은 날짜와 장소에 여러 수집 일정")
         elif not place or same_title or any(normalized(event.get("place") or "") == place for event in same_day):
             result = ("hold", "장소 미정 또는 기존 일정과 충돌")
         elif any(title_key(event["title"]) == key and not corroborated_tour_date(event, row, keys, key, place)
@@ -91,6 +94,7 @@ def main():
     parser.add_argument("--today", type=date.fromisoformat, default=datetime.now(KST).date())
     parser.add_argument("--review-output", type=Path, help="Write only non-duplicate candidates for manual review")
     parser.add_argument("--notification-output", type=Path, help="Write only hashed review identifiers and reasons")
+    parser.add_argument("--publish-output", type=Path, help="Separate eligible tours from items for manual review")
     args = parser.parse_args()
     candidates = json.loads(args.candidates.read_text(encoding="utf-8"))
     published = json.loads(args.public.read_text(encoding="utf-8"))
@@ -98,13 +102,21 @@ def main():
         raise ValueError("지원하지 않는 후보 형식입니다.")
     if args.notification_output and not args.review_output:
         parser.error("--notification-output requires --review-output")
+    if args.publish_output and not args.review_output:
+        parser.error("--publish-output requires --review-output")
     rows = candidates["candidates"]
     results = preview(rows, public_events(published), args.today)
     if args.review_output:
         kept = []
+        eligible = []
         for row, result in zip(rows, results, strict=True):
-            if result["decision"] != "skip":
+            if (args.publish_output and len(eligible) < 5 and result["decision"] == "add"
+                    and date.fromisoformat(row["localDate"]) > args.today and TOUR_TITLE.match(row["title"])):
+                eligible.append(row)
+            elif result["decision"] != "skip":
                 kept.append({**row, "reviewReasons": [result["reason"], *row.get("reviewReasons", [])]})
+        if args.publish_output:
+            args.publish_output.write_text(json.dumps({**candidates, "candidates": eligible}, ensure_ascii=False), encoding="utf-8")
         result = {**candidates, "candidates": kept}
         args.review_output.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
         if args.notification_output:

@@ -15,7 +15,7 @@ service cloud.firestore {
     function validCandidate(candidateId, data) {
       let fields = ['sourceUrl', 'localDate', 'title', 'place', 'collectedAt'];
       return candidateId.matches('^[a-f0-9]{64}$')
-        && data.keys().hasOnly(fields.concat(['reviewNote', 'sourceDateText']))
+        && data.keys().hasOnly(fields.concat(['reviewNote', 'sourceDateText', 'explicitTbdDate']))
         && data.keys().hasAll(fields)
         && data.sourceUrl == 'https://namu.wiki/w/QWER/%EA%B3%B5%EC%97%B0%20%EB%B0%8F%20%ED%96%89%EC%82%AC'
         && ((data.localDate is string && !('sourceDateText' in data)
@@ -24,6 +24,9 @@ service cloud.firestore {
             && data.sourceDateText.size() > 0 && data.sourceDateText.size() <= 200))
         && data.title is string && data.title.size() > 0 && data.title.size() <= 300
         && (data.place == null || (data.place is string && data.place.size() <= 300))
+        && (!('explicitTbdDate' in data) || (data.explicitTbdDate is timestamp
+          && data.localDate is string && data.place is string && data.place.size() > 0
+          && data.title.matches('^QWER [0-9]+(st|nd|rd|th) (WORLD )?TOUR.*$')))
         && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 1000))
         && data.collectedAt == request.time;
     }
@@ -32,7 +35,8 @@ service cloud.firestore {
       allow read: if hasRole('operator');
       allow create: if hasRole('collector') && validCandidate(candidateId, request.resource.data);
       allow update: if hasRole('collector') && validCandidate(candidateId, request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'place', 'reviewNote', 'collectedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['title', 'place', 'reviewNote', 'collectedAt', 'explicitTbdDate']);
     }
 
     function validReview(data) {
@@ -59,6 +63,18 @@ service cloud.firestore {
 
     function publicPath(candidateId) {
       return /databases/$(database)/documents/schedules/$(candidateId);
+    }
+
+    function matchesAutomaticPublication(data, candidate) {
+      let fields = ['title', 'date', 'time', 'isAllDay', 'timeStatus', 'place', 'category', 'members', 'shouldNotify'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && candidate.collectedAt > request.time - duration.value(1, 'h')
+        && candidate.explicitTbdDate is timestamp && candidate.explicitTbdDate > request.time
+        && data.date == candidate.explicitTbdDate
+        && data.title == candidate.title && data.place == candidate.place
+        && data.time == '' && data.timeStatus == 'unspecified'
+        && data.isAllDay == false && data.shouldNotify == false
+        && data.category == '공연' && data.members == [];
     }
 
     function matchesApproval(data, approval) {
@@ -93,6 +109,13 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/scheduleCandidates/$(scheduleId))
         && matchesApproval(request.resource.data,
           getAfter(/databases/$(database)/documents/scheduleReviews/$(scheduleId)).data);
+      allow create: if hasRole('collector')
+        && get(/databases/$(database)/documents/scheduleAutomation/publication).data.enabled == true
+        && scheduleId.matches('^[a-f0-9]{64}$')
+        && !existsAfter(/databases/$(database)/documents/scheduleReviews/$(scheduleId))
+        && exists(/databases/$(database)/documents/scheduleCandidates/$(scheduleId))
+        && matchesAutomaticPublication(request.resource.data,
+          get(/databases/$(database)/documents/scheduleCandidates/$(scheduleId)).data);
     }
   }
 }

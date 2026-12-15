@@ -5,13 +5,13 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from qwer_schedule_review import SOURCE
+from qwer_schedule_review import KST, SOURCE, TOUR_TITLE
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -33,7 +33,7 @@ def post(url, payload, operation, token=None):
         raise ValueError(f"{operation}: 응답을 확인할 수 없습니다.") from None
 
 
-def candidate_writes(payload, root):
+def candidate_writes(payload, root, *, mark_publishable=False):
     if payload.get("schemaVersion") != 1 or not isinstance(payload.get("candidates"), list):
         raise ValueError("지원하지 않는 후보 JSON 형식입니다.")
     writes = {}
@@ -66,6 +66,9 @@ def candidate_writes(payload, root):
         }
         if raw_date is not None:
             fields["sourceDateText"] = {"stringValue": raw_date}
+        if mark_publishable and day and place and candidate.get("timeStatus") == "unspecified" and TOUR_TITLE.match(title):
+            instant = datetime.combine(date.fromisoformat(day), time(), KST).astimezone(timezone.utc)
+            fields["explicitTbdDate"] = {"timestampValue": instant.isoformat().replace("+00:00", "Z")}
         writes[key] = {
             "update": {"name": f"{root}/scheduleCandidates/{key}", "fields": fields},
             "updateTransforms": [{"fieldPath": "collectedAt", "setToServerValue": "REQUEST_TIME"}],
@@ -77,6 +80,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--emulator", action="store_true")
+    parser.add_argument("--mark-publishable", action="store_true")
     args = parser.parse_args()
     stored = 0
     try:
@@ -90,7 +94,8 @@ def main():
         if args.emulator != project.startswith("demo-"):
             raise ValueError("데모 프로젝트와 에뮬레이터 옵션은 함께 사용해야 합니다.")
         root = f"projects/{project}/databases/(default)/documents"
-        writes = candidate_writes(json.loads(args.input.read_text(encoding="utf-8")), root)
+        writes = candidate_writes(json.loads(args.input.read_text(encoding="utf-8")), root,
+                                  mark_publishable=args.mark_publishable)
         if not writes:
             print("비공개 후보 저장: 0건")
             return 0
