@@ -255,6 +255,7 @@
 		B9E2D3C4A5F6988777665544 /* ScheduleEditFormState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEditFormState.swift; sourceTree = "<group>"; };
 		C0A100000000000000000002 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C0A100000000000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C0A100000000000000000005 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C1D2E3F4A5B6988777665543 /* ScheduleEditMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEditMode.swift; sourceTree = "<group>"; };
 		DF378DC10BF04A46A3DA9CFF /* ScheduleEditMemberToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEditMemberToggle.swift; sourceTree = "<group>"; };
 		E40000012F97000000ABC001 /* ScheduleRecordListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleRecordListView.swift; sourceTree = "<group>"; };
@@ -878,6 +879,7 @@
 				en,
 				Base,
 				ko,
+				ja,
 			);
 			mainGroup = 5DE024282CA3D79E00472395;
 			packageReferences = (
@@ -1082,6 +1084,7 @@
 			children = (
 				C0A100000000000000000003 /* en */,
 				C0A100000000000000000002 /* ko */,
+				C0A100000000000000000005 /* ja */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

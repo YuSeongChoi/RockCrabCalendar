@@ -24,11 +24,15 @@ public enum AppLocalization {
     }
 
     public static var showsKoreanHolidays: Bool {
-        !prefersEnglish
+        normalizedLanguageCode(from: preferredLanguageCode) == "ko"
     }
 
-    public static func localized(ko: String, en: String) -> String {
-        prefersEnglish ? en : ko
+    public static func localized(ko: String, en: String, ja: String) -> String {
+        switch normalizedLanguageCode(from: preferredLanguageCode) {
+        case "ja": return ja
+        case "en": return en
+        default: return ko
+        }
     }
 
     public static func locale(

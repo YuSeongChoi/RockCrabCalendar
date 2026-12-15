@@ -1,6 +1,72 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "%@ 시작까지 %lld분 남았어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@の開始まであと%2$lld分です。" } }, "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ starts in %2$lld minutes." } } }
+    },
+    "광고 제거가 적용되었습니다." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "広告の削除が適用されました。" } } }
+    },
+    "구매 상품을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "購入項目を読み込めませんでした。しばらくしてからお試しください。" } } }
+    },
+    "복원할 구매 내역이 없습니다." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "復元できる購入はありません。" } } }
+    },
+    "기기 설정에서 알림이 꺼져 있어요" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "端末の設定で通知がオフになっています" } } }
+    },
+    "선택한 알림 시간이 이미 지나 이번 일정에는 알림을 보낼 수 없어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "指定した通知時刻が過ぎているため、この予定の通知は送信できません。" } } }
+    },
+    "설정 앱에서 알림을 켜야 일정 시작 전에 안내를 받을 수 있어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "開始前に通知を受け取るには、設定アプリで通知をオンにしてください。" } } }
+    },
+    "시간 미정 일정은 시작 시각이 없어 알림을 보낼 수 없어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "開始時刻が未定の予定では通知を送信できません。" } } }
+    },
+    "알림 권한이 아직 정해지지 않아 저장 후 알림이 오지 않을 수 있어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知の許可が未設定のため、保存しても通知が届かない場合があります。" } } }
+    },
+    "알림 권한이 아직 정해지지 않았어요" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知の許可が未設定です" } } }
+    },
+    "알림 권한이 없으면 저장해도 알림이 오지 않을 수 있어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知が許可されていない場合、保存しても通知が届かないことがあります。" } } }
+    },
+    "알림이 켜져 있어요" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知はオンです" } } }
+    },
+    "이미 지난 시점의 일정이라 알림을 예약하지 않아요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "すでに過ぎた予定のため、通知は設定されません。" } } }
+    },
+    "일정 알림을 받을 수 있습니다." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定の通知を受け取れます。" } } }
+    },
+    "일정은 저장됐지만 기기 설정에서 알림이 꺼져 있어 알림은 예약되지 않았어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定は保存されましたが、端末の通知がオフのため、通知は設定されませんでした。" } } }
+    },
+    "일정은 저장됐지만 선택한 알림 시간이 이미 지나 이번 일정에는 알림을 예약하지 않았어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定は保存されましたが、指定した通知時刻が過ぎているため、通知は設定されませんでした。" } } }
+    },
+    "일정은 저장됐지만 시간 미정 일정은 알림을 보낼 수 없어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定は保存されましたが、開始時刻が未定のため通知は送信できません。" } } }
+    },
+    "일정은 저장됐지만 알림 권한이 없어 알림이 예약되지 않았을 수 있어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定は保存されましたが、通知が許可されていないため、通知が設定されていない場合があります。" } } }
+    },
+    "일정은 저장됐지만 이미 지난 시점이라 알림을 예약하지 않았어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定は保存されましたが、すでに過ぎているため通知は設定されませんでした。" } } }
+    },
+    "일정은 저장됐지만 하루종일 일정은 알림을 보낼 수 없어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "予定は保存されましたが、終日の予定には通知を送信できません。" } } }
+    },
+    "하루종일 일정은 시작 시각이 없어 알림을 보낼 수 없어요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "終日の予定には開始時刻がないため、通知を送信できません。" } } }
+    },
+    "현재 기기 설정에서 알림이 꺼져 있어 저장해도 알림이 오지 않아요." : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "端末の設定で通知がオフのため、保存しても通知は届きません。" } } }
+    },
     "%@이(가) %lld분 후 시작돼요!" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9,11 +75,24 @@
             "state" : "translated",
             "value" : "%1$@ starts in %2$lld minutes!"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@はあと%2$lld分で始まります！"
+          }
         }
       }
     },
     "%lld" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
     },
     "%lld/%lld" : {
       "localizations" : {
@@ -22,14 +101,34 @@
             "state" : "new",
             "value" : "%1$lld/%2$lld"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld"
+          }
         }
       }
     },
     "%lld장" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld枚"
+          }
+        }
+      }
     },
     "• %@" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@"
+          }
+        }
+      }
     },
     "Firestore에 올라간 QWER 일정은 삭제할 수 없습니다.\n사용자가 직접 추가한 QWER 일정만 삭제할 수 있어요." : {
       "localizations" : {
@@ -37,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWER schedules stored in Firestore can't be deleted here.\nOnly QWER schedules added by the user can be removed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firestoreに登録されたQWERの予定は削除できません。\n自分で追加したQWERの予定のみ削除できます。"
           }
         }
       }
@@ -48,6 +153,12 @@
             "state" : "translated",
             "value" : "QWER Server Schedules"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERサーバーの予定"
+          }
         }
       }
     },
@@ -58,6 +169,12 @@
             "state" : "translated",
             "value" : "QWER Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERの予定"
+          }
         }
       }
     },
@@ -67,6 +184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWER Videos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERの動画"
           }
         }
       }
@@ -79,6 +202,12 @@
             "state" : "translated",
             "value" : "QWER Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERの予定"
+          }
         }
       }
     },
@@ -89,6 +218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add QWER Schedule"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERの予定を追加"
           }
         }
       }
@@ -101,6 +236,12 @@
             "state" : "translated",
             "value" : "Edit QWER Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERの予定を編集"
+          }
         }
       }
     },
@@ -111,6 +252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imported server schedules were deleted. Locally added schedules were kept."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得したサーバーの予定を削除しました。端末で追加した予定はそのままです。"
           }
         }
       }
@@ -123,6 +270,12 @@
             "state" : "translated",
             "value" : "Delete Imported Schedules"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得した予定を削除"
+          }
         }
       }
     },
@@ -133,14 +286,34 @@
             "state" : "translated",
             "value" : "Delete imported schedules?"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得した予定を削除しますか？"
+          }
         }
       }
     },
     "감정" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気分"
+          }
+        }
+      }
     },
     "감정 선택" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気分を選択"
+          }
+        }
+      }
     },
     "개인 스케줄" : {
       "localizations" : {
@@ -148,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personal Schedule"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人の予定"
           }
         }
       }
@@ -160,6 +339,12 @@
             "state" : "translated",
             "value" : "Personal Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人の予定"
+          }
         }
       }
     },
@@ -170,6 +355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Personal Schedule"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人の予定を追加"
           }
         }
       }
@@ -182,6 +373,12 @@
             "state" : "translated",
             "value" : "Edit Personal Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人の予定を編集"
+          }
         }
       }
     },
@@ -192,6 +389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schedule Starting Soon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まもなく予定が始まります"
           }
         }
       }
@@ -204,17 +407,44 @@
             "state" : "translated",
             "value" : "Concert"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
         }
       }
     },
     "광고" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告"
+          }
+        }
+      }
     },
     "광고 제거" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告を削除"
+          }
+        }
+      }
     },
     "광고 제거가 적용되어 있습니다." : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告の削除が適用されています。"
+          }
+        }
+      }
     },
     "구매 승인 대기 중입니다. 승인 완료 후 광고 제거가 적용됩니다." : {
       "extractionState" : "stale",
@@ -223,6 +453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Purchase approval is pending. Ads will be removed after approval."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入の承認待ちです。承認後に広告の削除が適用されます。"
           }
         }
       }
@@ -235,6 +471,12 @@
             "state" : "translated",
             "value" : "Purchase cancelled."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入をキャンセルしました。"
+          }
         }
       }
     },
@@ -246,6 +488,12 @@
             "state" : "translated",
             "value" : "Open Device Notification Settings"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末の通知設定を開く"
+          }
         }
       }
     },
@@ -256,20 +504,54 @@
             "state" : "translated",
             "value" : "Records"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
+          }
         }
       }
     },
     "기록 남기기" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を書く"
+          }
+        }
+      }
     },
     "기록 삭제" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を削除"
+          }
+        }
+      }
     },
     "기록 수정" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を編集"
+          }
+        }
+      }
     },
     "기록을 삭제할까요?" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を削除しますか？"
+          }
+        }
+      }
     },
     "기본 정보" : {
       "localizations" : {
@@ -277,6 +559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basic Info"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基本情報"
           }
         }
       }
@@ -289,6 +577,12 @@
             "state" : "translated",
             "value" : "Other"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
         }
       }
     },
@@ -299,6 +593,12 @@
             "state" : "translated",
             "value" : "Date"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
+          }
         }
       }
     },
@@ -308,6 +608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export Failed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出しに失敗しました"
           }
         }
       }
@@ -320,6 +626,12 @@
             "state" : "translated",
             "value" : "Synced: %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期：%@"
+          }
         }
       }
     },
@@ -331,29 +643,126 @@
             "state" : "translated",
             "value" : "Magenta"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マゼンタ"
+          }
         }
       }
     },
     "관심 일정만" : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved events only" } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved events only"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存した予定のみ"
+          }
+        }
+      }
     },
     "관심 일정에 저장" : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Save event" } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save event"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定を保存"
+          }
+        }
+      }
     },
     "관심 일정에서 제거" : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove saved event" } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove saved event"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存した予定から削除"
+          }
+        }
+      }
     },
     "저장해 둔 관심 일정이 없어요." : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No saved events." } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved events."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存した予定はありません。"
+          }
+        }
+      }
     },
     "현지 시각" : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Venue time" } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現地時刻"
+          }
+        }
+      }
     },
     "내 시간" : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "My time" } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末の時刻"
+          }
+        }
+      }
     },
     "일정 상세" : {
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Event details" } } }
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event details"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定の詳細"
+          }
+        }
+      }
     },
     "다음 QWER 일정" : {
       "localizations" : {
@@ -361,6 +770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next QWER event"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のQWERの予定"
           }
         }
       }
@@ -373,6 +788,12 @@
             "state" : "translated",
             "value" : "Last fetched: %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終取得：%@"
+          }
         }
       }
     },
@@ -383,6 +804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last synced: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終同期：%@"
           }
         }
       }
@@ -395,6 +822,12 @@
             "state" : "translated",
             "value" : "Yearly"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎年"
+          }
         }
       }
     },
@@ -405,6 +838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monthly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎月"
           }
         }
       }
@@ -417,6 +856,12 @@
             "state" : "translated",
             "value" : "Daily"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日"
+          }
         }
       }
     },
@@ -428,6 +873,12 @@
             "state" : "translated",
             "value" : "Weekly"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎週"
+          }
         }
       }
     },
@@ -437,6 +888,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Members"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバー"
           }
         }
       }
@@ -448,6 +905,12 @@
             "state" : "translated",
             "value" : "Repeat"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返し"
+          }
         }
       }
     },
@@ -457,6 +920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat End"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しの終了"
           }
         }
       }
@@ -468,6 +937,12 @@
             "state" : "translated",
             "value" : "Repeat Type"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しの種類"
+          }
         }
       }
     },
@@ -477,6 +952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ"
           }
         }
       }
@@ -488,6 +969,12 @@
             "state" : "translated",
             "value" : "Select Categories"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリを選択"
+          }
         }
       }
     },
@@ -498,23 +985,64 @@
             "state" : "translated",
             "value" : "Loading..."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中…"
+          }
         }
       }
     },
     "사진" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真"
+          }
+        }
+      }
     },
     "사진 추가" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を追加"
+          }
+        }
+      }
     },
     "삭제" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        }
+      }
     },
     "삭제한 기록과 첨부 사진은 복구할 수 없습니다." : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除した記録と添付写真は復元できません。"
+          }
+        }
+      }
     },
     "삭제할 수 없습니다" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除できません"
+          }
+        }
+      }
     },
     "색상" : {
       "localizations" : {
@@ -522,6 +1050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Color"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色"
           }
         }
       }
@@ -532,6 +1066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a Color"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色を選択"
           }
         }
       }
@@ -544,6 +1084,12 @@
             "state" : "translated",
             "value" : "Birthday"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誕生日"
+          }
         }
       }
     },
@@ -555,6 +1101,12 @@
             "state" : "translated",
             "value" : "Failed to fetch server schedules. Please check your network connection."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーから予定を取得できませんでした。ネットワーク接続を確認してください。"
+          }
         }
       }
     },
@@ -564,6 +1116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync Server Schedules"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーの予定を同期"
           }
         }
       }
@@ -576,6 +1134,12 @@
             "state" : "translated",
             "value" : "Fetch QWER Schedules from Server"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーからQWERの予定を取得"
+          }
         }
       }
     },
@@ -587,6 +1151,12 @@
             "state" : "translated",
             "value" : "Fetched the latest QWER schedules from the server."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーから最新のQWERの予定を取得しました。"
+          }
         }
       }
     },
@@ -596,6 +1166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The original server data will not be deleted. Only imported schedules stored in the app will be removed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーの元データは削除されません。アプリに取得した予定のみを削除します。"
           }
         }
       }
@@ -607,6 +1183,12 @@
             "state" : "translated",
             "value" : "Settings"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
         }
       }
     },
@@ -616,6 +1198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
           }
         }
       }
@@ -627,6 +1215,12 @@
             "state" : "translated",
             "value" : "Time TBD"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間未定"
+          }
         }
       }
     },
@@ -636,6 +1230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has Time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間指定あり"
           }
         }
       }
@@ -648,6 +1248,12 @@
             "state" : "translated",
             "value" : "Awards"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授賞式"
+          }
         }
       }
     },
@@ -658,6 +1264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Default"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定に従う"
           }
         }
       }
@@ -670,6 +1282,12 @@
             "state" : "translated",
             "value" : "Siyeon"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シヨン"
+          }
         }
       }
     },
@@ -679,6 +1297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始時刻"
           }
         }
       }
@@ -690,6 +1314,12 @@
             "state" : "translated",
             "value" : "Notify Before Start"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始前に通知する"
+          }
         }
       }
     },
@@ -699,6 +1329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いいえ"
           }
         }
       }
@@ -710,6 +1346,12 @@
             "state" : "translated",
             "value" : "No schedules have been fetched from the server yet."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーから取得した予定はまだありません。"
+          }
         }
       }
     },
@@ -720,14 +1362,34 @@
             "state" : "translated",
             "value" : "Notifications"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
         }
       }
     },
     "알림 시간" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知時刻"
+          }
+        }
+      }
     },
     "알림 안내" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知について"
+          }
+        }
+      }
     },
     "알림 켜기" : {
       "extractionState" : "stale",
@@ -736,6 +1398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn On Notifications"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知をオンにする"
           }
         }
       }
@@ -747,6 +1415,12 @@
             "state" : "translated",
             "value" : "App Language"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの言語"
+          }
         }
       }
     },
@@ -756,6 +1430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the language used in the app and widgets."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリとウィジェットで使用する言語を選択します。"
           }
         }
       }
@@ -768,11 +1448,24 @@
             "state" : "translated",
             "value" : "None"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
         }
       }
     },
     "연결된 일정" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "関連する予定"
+          }
+        }
+      }
     },
     "예" : {
       "localizations" : {
@@ -780,6 +1473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はい"
           }
         }
       }
@@ -790,6 +1489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
           }
         }
       }
@@ -802,6 +1507,12 @@
             "state" : "translated",
             "value" : "Today's Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の予定"
+          }
         }
       }
     },
@@ -813,6 +1524,12 @@
             "state" : "translated",
             "value" : "Check today's schedule at a glance."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の予定をひと目で確認できます。"
+          }
         }
       }
     },
@@ -822,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This schedule is stored in Firestore and cannot be deleted in the app.\nOnly QWER schedules added by the user can be deleted."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この予定はFirestoreに登録されているため、アプリから削除できません。\n自分で追加したQWERの予定のみ削除できます。"
           }
         }
       }
@@ -834,6 +1557,12 @@
             "state" : "translated",
             "value" : "This Month's Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の予定"
+          }
         }
       }
     },
@@ -844,6 +1573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check this month's calendar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月のカレンダーを確認できます。"
           }
         }
       }
@@ -856,6 +1591,12 @@
             "state" : "translated",
             "value" : "This Week's Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週の予定"
+          }
         }
       }
     },
@@ -867,6 +1608,12 @@
             "state" : "translated",
             "value" : "Check this week's calendar."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週のカレンダーを確認できます。"
+          }
         }
       }
     },
@@ -877,14 +1624,34 @@
             "state" : "translated",
             "value" : "Schedule"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定"
+          }
         }
       }
     },
     "일정 검색" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定を検索"
+          }
+        }
+      }
     },
     "일정은 어땠나요?" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定はどうでしたか？"
+          }
+        }
+      }
     },
     "일정이 없습니다" : {
       "extractionState" : "stale",
@@ -893,6 +1660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No schedules"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定がありません"
           }
         }
       }
@@ -903,6 +1676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Place"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所"
           }
         }
       }
@@ -915,6 +1694,12 @@
             "state" : "translated",
             "value" : "Place TBD"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所未定"
+          }
         }
       }
     },
@@ -924,6 +1709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
           }
         }
       }
@@ -935,6 +1726,12 @@
             "state" : "translated",
             "value" : "Apply"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用"
+          }
         }
       }
     },
@@ -944,6 +1741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select All"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて選択"
           }
         }
       }
@@ -956,6 +1759,12 @@
             "state" : "translated",
             "value" : "Export All Schedules (ICS)"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての予定を書き出す（ICS）"
+          }
         }
       }
     },
@@ -965,6 +1774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル"
           }
         }
       }
@@ -976,11 +1791,24 @@
             "state" : "translated",
             "value" : "End Time"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了時刻"
+          }
         }
       }
     },
     "최대 5장까지 좌우로 넘겨볼 수 있어요." : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大5枚まで左右にスワイプして見られます。"
+          }
+        }
+      }
     },
     "쵸단" : {
       "extractionState" : "stale",
@@ -990,11 +1818,24 @@
             "state" : "translated",
             "value" : "Chodan"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チョダン"
+          }
         }
       }
     },
     "추가" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        }
+      }
     },
     "취소" : {
       "localizations" : {
@@ -1002,6 +1843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         }
       }
@@ -1013,11 +1860,24 @@
             "state" : "translated",
             "value" : "Category"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ"
+          }
         }
       }
     },
     "탭해서 이모지를 선택하세요." : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップして絵文字を選択してください。"
+          }
+        }
+      }
     },
     "팬사인회" : {
       "extractionState" : "stale",
@@ -1026,6 +1886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fansign"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファンサイン会"
           }
         }
       }
@@ -1037,6 +1903,12 @@
             "state" : "translated",
             "value" : "No videos to show!"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示できる動画がありません。"
+          }
         }
       }
     },
@@ -1047,6 +1919,12 @@
             "state" : "translated",
             "value" : "Filter"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルタ"
+          }
         }
       }
     },
@@ -1056,6 +1934,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All Day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終日"
           }
         }
       }
@@ -1068,6 +1952,12 @@
             "state" : "translated",
             "value" : "Korean"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "韓国語"
+          }
         }
       }
     },
@@ -1078,12 +1968,24 @@
             "state" : "translated",
             "value" : "Home"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム"
+          }
         }
       }
     },
     "확인" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -1098,6 +2000,172 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒナ"
+          }
+        }
+      }
+    },
+    "日本語" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本語"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本語"
+          }
+        }
+      }
+    },
+    "English" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        }
+      }
+    },
+    "1시간 전" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1時間前"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hour before"
+          }
+        }
+      }
+    },
+    "30분 전" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30分前"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 minutes before"
+          }
+        }
+      }
+    },
+    "10분 전" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10分前"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 minutes before"
+          }
+        }
+      }
+    },
+    "5분 전" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5分前"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 minutes before"
+          }
+        }
+      }
+    },
+    "닫기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "편집" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "이번 달 일정이 없습니다" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の予定がありません"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No events this month"
+          }
+        }
+      }
+    },
+    "검색 결과가 없습니다" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索結果がありません"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No search results"
           }
         }
       }
