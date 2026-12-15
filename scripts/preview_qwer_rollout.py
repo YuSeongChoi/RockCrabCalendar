@@ -56,7 +56,9 @@ def preview(candidates, public, today):
         elif keys[day, key] > 1 or len(exact) > 1:
             result = ("hold", "같은 날 여러 회차 또는 중복 후보")
         elif len(exact) == 1:
-            result = ("skip", "공개 일정과 같은 날짜·제목·장소")
+            result = (("hold", "공개 일정과 시작 시각이 다르거나 확인되지 않음")
+                      if row.get("startKst") and row["startKst"] != exact[0].get("startKst")
+                      else ("skip", "공개 일정과 같은 날짜·제목·장소"))
         elif venues[day, place] > 1:
             result = ("hold", "같은 날짜와 장소에 여러 수집 일정")
         elif not place or same_title or any(normalized(event.get("place") or "") == place for event in same_day):
@@ -64,6 +66,8 @@ def preview(candidates, public, today):
         elif any(title_key(event["title"]) == key and not corroborated_tour_date(event, row, keys, key, place)
                  for event in public):
             result = ("hold", "기존 일정과 날짜 변경 또는 추가 회차 확인")
+        elif row.get("timeStatus") == "timed":
+            result = ("add", "명확한 신규 공연, 시작 시각 KST 명시")
         elif row.get("timeStatus") != "unspecified":
             result = ("hold", "시작 시각이 미정인지, 수집에서 빠졌는지 확인")
         else:
@@ -79,10 +83,17 @@ def public_events(payload):
     for doc in payload["documents"]:
         fields = doc["fields"]
         timestamp = datetime.fromisoformat(fields["date"]["timestampValue"].replace("Z", "+00:00"))
+        start = fields.get("startTime", {}).get("timestampValue")
+        status = fields.get("timeStatus", {}).get("stringValue", "")
+        start_kst = ""
+        if status not in {"unspecified", "allDay"} and not fields.get("isAllDay", {}).get("booleanValue", False):
+            start_kst = (datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(KST).strftime("%H:%M")
+                         if start else fields.get("time", {}).get("stringValue", ""))
         events.append({
             "day": timestamp.astimezone(KST).date().isoformat(),
             "title": fields["title"]["stringValue"],
             "place": fields.get("place", {}).get("stringValue", ""),
+            "startKst": start_kst,
         })
     return events
 
@@ -111,7 +122,8 @@ def main():
         eligible = []
         for row, result in zip(rows, results, strict=True):
             if (args.publish_output and len(eligible) < 5 and result["decision"] == "add"
-                    and date.fromisoformat(row["localDate"]) > args.today and TOUR_TITLE.match(row["title"])):
+                    and date.fromisoformat(row["localDate"]) > args.today
+                    and (row.get("timeStatus") == "timed" or TOUR_TITLE.match(row["title"]))):
                 eligible.append(row)
             elif result["decision"] != "skip":
                 kept.append({**row, "reviewReasons": [result["reason"], *row.get("reviewReasons", [])]})

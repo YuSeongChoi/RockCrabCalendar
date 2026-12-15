@@ -117,6 +117,26 @@ assert.equal(await put('schedules/' + autoKey, collector, { title: string('Chang
 assert.equal(await request('/schedules/' + autoKey, collector, 'DELETE'), 403);
 assert.equal(await commit(collector, { ...automatic, update: { ...automatic.update,
   name: ref('schedules/' + 'd'.repeat(64)) } }), 403, 'requires a matching stored candidate');
+const timedKey = 'e'.repeat(64);
+const startTime = { timestampValue: '2099-01-01T10:00:00Z' };
+const timedCandidate = {
+  update: { name: ref('scheduleCandidates/' + timedKey), fields: {
+    ...fields, localDate: string('2099-01-01'), title: string('QWER LIVE'), place: autoPlace,
+    explicitTimedDate: autoDate, explicitStartAt: startTime, explicitStartKst: string('19:00'),
+  } },
+  updateTransforms: [{ fieldPath: 'collectedAt', setToServerValue: 'REQUEST_TIME' }],
+};
+const timed = {
+  ...automatic, update: { name: ref('schedules/' + timedKey), fields: {
+    ...automatic.update.fields, title: string('QWER LIVE'), timeStatus: string('timed'),
+    startTime, time: string('19:00'),
+  } },
+};
+assert.equal(await commit(collector, timedCandidate), 200);
+assert.equal(await commit(collector, { ...timed, update: { ...timed.update,
+  fields: { ...timed.update.fields, time: string('20:00') } } }), 403);
+assert.equal(await commit(collector, timed), 200);
+assert.equal(await request('/schedules/' + timedKey, null), 200);
 const review = (auth, state = 'held') => commit(auth, reviewWrite(state));
 assert.equal(await review(admin), 200);
 assert.equal(await review(admin, 'pending'), 200);

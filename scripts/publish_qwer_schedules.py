@@ -18,14 +18,18 @@ def publication_writes(payload, root):
     for candidate in candidates:
         document = candidate["update"]
         fields = document["fields"]
-        if "explicitTbdDate" not in fields:
-            raise ValueError("시작 시각 미정이 명시된 투어만 자동 발행할 수 있습니다.")
+        timed = "explicitTimedDate" in fields
+        if not timed and "explicitTbdDate" not in fields:
+            raise ValueError("시작 시각이 명시된 공연 또는 시각 미정이 명시된 투어만 자동 발행할 수 있습니다.")
         writes.append({
             "update": {
                 "name": f"{root}/schedules/{document['name'].rsplit('/', 1)[-1]}",
                 "fields": {
-                    "title": fields["title"], "place": fields["place"], "date": fields["explicitTbdDate"],
-                    "time": {"stringValue": ""}, "timeStatus": {"stringValue": "unspecified"},
+                    "title": fields["title"], "place": fields["place"],
+                    "date": fields["explicitTimedDate" if timed else "explicitTbdDate"],
+                    "time": fields["explicitStartKst"] if timed else {"stringValue": ""},
+                    "timeStatus": {"stringValue": "timed" if timed else "unspecified"},
+                    **({"startTime": fields["explicitStartAt"]} if timed else {}),
                     "category": {"stringValue": "공연"}, "members": {"arrayValue": {}},
                     "shouldNotify": {"booleanValue": False}, "isAllDay": {"booleanValue": False},
                 },

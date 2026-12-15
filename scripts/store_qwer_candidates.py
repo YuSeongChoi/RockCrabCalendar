@@ -19,6 +19,10 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def utc_timestamp(instant):
+    return {"timestampValue": instant.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")}
+
+
 def post(url, payload, operation, token=None):
     headers = {"Content-Type": "application/json"}
     if token:
@@ -66,9 +70,17 @@ def candidate_writes(payload, root, *, mark_publishable=False):
         }
         if raw_date is not None:
             fields["sourceDateText"] = {"stringValue": raw_date}
-        if mark_publishable and day and place and candidate.get("timeStatus") == "unspecified" and TOUR_TITLE.match(title):
-            instant = datetime.combine(date.fromisoformat(day), time(), KST).astimezone(timezone.utc)
-            fields["explicitTbdDate"] = {"timestampValue": instant.isoformat().replace("+00:00", "Z")}
+        if mark_publishable and day and place and not reasons:
+            midnight = datetime.combine(date.fromisoformat(day), time(), KST)
+            if candidate.get("timeStatus") == "unspecified" and TOUR_TITLE.match(title):
+                fields["explicitTbdDate"] = utc_timestamp(midnight)
+            if candidate.get("timeStatus") == "timed":
+                start = candidate.get("startKst", "")
+                if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", start):
+                    raise ValueError("자동 발행 시작 시각은 HH:mm 형식이어야 합니다.")
+                fields["explicitTimedDate"] = utc_timestamp(midnight)
+                fields["explicitStartAt"] = utc_timestamp(datetime.combine(midnight.date(), time.fromisoformat(start), KST))
+                fields["explicitStartKst"] = {"stringValue": start}
         writes[key] = {
             "update": {"name": f"{root}/scheduleCandidates/{key}", "fields": fields},
             "updateTransforms": [{"fieldPath": "collectedAt", "setToServerValue": "REQUEST_TIME"}],
