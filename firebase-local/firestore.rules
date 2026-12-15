@@ -15,7 +15,8 @@ service cloud.firestore {
     function validCandidate(candidateId, data) {
       let fields = ['sourceUrl', 'localDate', 'title', 'place', 'collectedAt'];
       return candidateId.matches('^[a-f0-9]{64}$')
-        && data.keys().hasOnly(fields.concat(['reviewNote', 'sourceDateText', 'explicitTbdDate']))
+        && data.keys().hasOnly(fields.concat(['reviewNote', 'sourceDateText', 'explicitTbdDate',
+          'explicitTimedDate', 'explicitStartAt', 'explicitStartKst']))
         && data.keys().hasAll(fields)
         && data.sourceUrl == 'https://namu.wiki/w/QWER/%EA%B3%B5%EC%97%B0%20%EB%B0%8F%20%ED%96%89%EC%82%AC'
         && ((data.localDate is string && !('sourceDateText' in data)
@@ -27,6 +28,14 @@ service cloud.firestore {
         && (!('explicitTbdDate' in data) || (data.explicitTbdDate is timestamp
           && data.localDate is string && data.place is string && data.place.size() > 0
           && data.title.matches('^QWER [0-9]+(st|nd|rd|th) (WORLD )?TOUR.*$')))
+        && (!data.keys().hasAny(['explicitTimedDate', 'explicitStartAt', 'explicitStartKst'])
+          || (!('explicitTbdDate' in data) && data.localDate is string
+            && data.place is string && data.place.size() > 0
+            && data.explicitTimedDate is timestamp && data.explicitStartAt is timestamp
+            && data.explicitStartAt >= data.explicitTimedDate
+            && data.explicitStartAt < data.explicitTimedDate + duration.value(1, 'd')
+            && data.explicitStartKst is string
+            && data.explicitStartKst.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
         && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 1000))
         && data.collectedAt == request.time;
     }
@@ -36,7 +45,8 @@ service cloud.firestore {
       allow create: if hasRole('collector') && validCandidate(candidateId, request.resource.data);
       allow update: if hasRole('collector') && validCandidate(candidateId, request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['title', 'place', 'reviewNote', 'collectedAt', 'explicitTbdDate']);
+          .hasOnly(['title', 'place', 'reviewNote', 'collectedAt', 'explicitTbdDate',
+            'explicitTimedDate', 'explicitStartAt', 'explicitStartKst']);
     }
 
     function validReview(data) {
@@ -67,12 +77,16 @@ service cloud.firestore {
 
     function matchesAutomaticPublication(data, candidate) {
       let fields = ['title', 'date', 'time', 'isAllDay', 'timeStatus', 'place', 'category', 'members', 'shouldNotify'];
-      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields.concat(['startTime']))
         && candidate.collectedAt > request.time - duration.value(1, 'h')
-        && candidate.explicitTbdDate is timestamp && candidate.explicitTbdDate > request.time
-        && data.date == candidate.explicitTbdDate
+        && candidate.get('reviewNote', '') == ''
         && data.title == candidate.title && data.place == candidate.place
-        && data.time == '' && data.timeStatus == 'unspecified'
+        && (data.timeStatus == 'unspecified' && !('startTime' in data) && data.time == ''
+            && candidate.explicitTbdDate is timestamp && candidate.explicitTbdDate > request.time
+            && data.date == candidate.explicitTbdDate
+          || data.timeStatus == 'timed' && data.date == candidate.explicitTimedDate
+            && candidate.explicitTimedDate > request.time
+            && data.startTime == candidate.explicitStartAt && data.time == candidate.explicitStartKst)
         && data.isAllDay == false && data.shouldNotify == false
         && data.category == '공연' && data.members == [];
     }

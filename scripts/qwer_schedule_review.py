@@ -31,6 +31,8 @@ TABLE_HEADERS = {
     ("장소", "도시명"): "fan_concert",
 }
 FLAG_PREFIX = re.compile(r"^\[?[^\[\]]+? 국기\]?\s+")
+START_HEADERS = {"시작 시간", "시작 시각", "공연 시작 시간", "공연 시작 시각"}
+KST_START = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])\s*(?:KST|\(KST\)|\(한국 시간\))", re.I)
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,7 @@ class Event:
     place: str
     note: str
     explicit_tbd_tour: bool = False
+    start_kst: str = ""
 
 
 def fetch_markdown():
@@ -131,6 +134,10 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
             continue
         if cells[0] == "날짜" and len(cells) >= 3:
             table = TABLE_HEADERS.get(tuple(cells[1:3]))
+            time_columns = [i for i, label in enumerate(cells[3:], 3) if label in START_HEADERS]
+            start_column = time_columns[0] if len(time_columns) == 1 and (
+                table in {"tour", "fan_concert"} or tuple(cells[1:3]) == ("공연명", "장소")
+            ) else None
             recognized_tables += table is not None
             continue
         if not table or len(cells) < 3 or not cells[1]:
@@ -148,6 +155,8 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
                 skipped += 1
                 continue
             title = f"{series} {TOUR_CITIES.get(city, city)}"
+        if normalized(place) in {"미정", "장소미정", "추후공지", "tbd", "tba"} or not normalized(place):
+            place = ""
         try:
             days = event_days(cells[0].strip("~") if cells[0].startswith("~~") else cells[0], year)
         except ValueError:
@@ -169,7 +178,10 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
         explicit_tbd = table == "tour" and not note and len(cells) == 4 and cells[3] in {
             "시간 미정", "시작 시간 미정", "시작 시각 미정", "공연 시간 미정",
         }
-        events.update(Event(title, day, place, note, explicit_tbd) for day in days)
+        start = (KST_START.fullmatch(cells[start_column]) if not note and len(days) == 1
+                 and start_column is not None and start_column < len(cells) else None)
+        start_kst = ":".join(start.groups()) if start else ""
+        events.update(Event(title, day, place, note, explicit_tbd, start_kst) for day in days)
     if not recognized_tables or not events:
         raise ValueError("나무위키 공연 표 형식 또는 날짜를 확인하세요.")
     return events, skipped
@@ -221,13 +233,22 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
     candidates = []
     for (day, title), rows in sorted(groups.items()):
         identifier = "\n".join((SOURCE, day, title))
-        observations = sorted(rows, key=lambda row: (row.title, row.place, row.note, row.explicit_tbd_tour))
+        observations = sorted(rows, key=lambda row: (row.title, row.place, row.note, row.explicit_tbd_tour, row.start_kst))
         event = observations[0]
         places = {normalized(row.place) for row in observations if row.place}
         reasons = {row.note for row in observations if row.note}
         if len(places) > 1:
             reasons.add("같은 날짜와 제목에 장소가 여러 개입니다.")
+        times = {row.start_kst for row in observations}
+        if len(times) > 1:
+            reasons.add("같은 회차의 시작 시각 표기가 여러 개입니다.")
         place = next((row.place for row in observations if row.place), "") if len(places) == 1 else ""
+        timing = {}
+        if place and not reasons and all(row.place for row in observations):
+            if event.start_kst:
+                timing = {"timeStatus": "timed", "startKst": event.start_kst}
+            elif all(row.explicit_tbd_tour for row in observations):
+                timing = {"timeStatus": "unspecified"}
         event = Event(event.title, event.day, place, event.note)
         candidates.append({
             "id": sha256(identifier.encode("utf-8")).hexdigest(),
@@ -237,11 +258,8 @@ def build_candidates(events, baseline, collected_at, unresolved=()):
             "title": event.title,
             "place": place or None,
             "classification": "확인 필요" if reasons else classify(event, baseline),
-            **({"timeStatus": "unspecified"} if place and not reasons
-               and all(row.explicit_tbd_tour for row in observations) else {}),
-            "reviewReasons": sorted(reasons or (set() if place and all(
-                row.explicit_tbd_tour for row in observations
-            ) else {"시작 시각 확인"})),
+            **timing,
+            "reviewReasons": sorted(reasons or (set() if timing else {"시작 시각 확인"})),
             "observations": [
                 {"title": row.title, "place": row.place or None, "reviewReason": row.note or None}
                 for row in observations
