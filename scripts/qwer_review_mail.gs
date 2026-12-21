@@ -3,14 +3,16 @@ const API = 'https://api.github.com/repos/' + REPO + '/actions';
 const ADMIN = 'https://yuseongchoi.github.io/RockCrabCalendar/admin/';
 const ACTIONS = 'https://github.com/' + REPO + '/actions/workflows/qwer-schedule-review.yml';
 const HEX = /^[a-f0-9]{64}$/;
+const DELAY_LOG_MINUTE = 11 * 60;
+const DELAY_MAIL_MINUTE = 18 * 60;
 
 function scheduledResult(day, minute, runs) {
   const start = Date.parse(day + 'T10:18:00+09:00');
   const end = Date.parse(day + 'T00:00:00+09:00') + 86400000;
   const run = runs.find(r => r.event === 'schedule' && r.head_branch === 'main'
     && Date.parse(r.created_at) >= start && Date.parse(r.created_at) < end);
-  if (!run) return { kind: minute >= 660 ? 'missing' : 'waiting' };
-  if (run.status !== 'completed') return { kind: minute >= 660 ? 'delayed' : 'waiting', run };
+  if (!run) return { kind: minute >= DELAY_LOG_MINUTE ? 'missing' : 'waiting' };
+  if (run.status !== 'completed') return { kind: minute >= DELAY_LOG_MINUTE ? 'delayed' : 'waiting', run };
   return { kind: run.conclusion === 'success' ? 'success' : 'failed', run };
 }
 
@@ -95,8 +97,16 @@ function checkQwerSchedule() {
       return alert('monitor', '예약 상태를 조회하지 못했습니다');
     }
     if (result.kind === 'waiting') return;
-    if (result.kind === 'missing') return alert('missing', '11시 기준 아직 실행 확인 안 됨');
-    if (result.kind === 'delayed') return alert('delayed', '11시 기준 예약 수집 미완료');
+    if (result.kind === 'missing' || result.kind === 'delayed') {
+      if (props.qwerDelayLoggedDay !== day) {
+        console.log(day + ' KST: 예약 수집 지연 (' + result.kind + ')');
+        store.setProperty('qwerDelayLoggedDay', day);
+      }
+      if (minute < DELAY_MAIL_MINUTE) return;
+      return alert('overdue', result.kind === 'missing'
+        ? '18시 기준 아직 실행 확인 안 됨'
+        : '18시 기준 예약 수집 미완료');
+    }
     if (result.kind === 'failed') {
       return alert('failed', '예약 수집 실패 또는 취소', 'https://github.com/' + REPO + '/actions/runs/' + result.run.id);
     }
