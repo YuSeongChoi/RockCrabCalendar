@@ -2,6 +2,29 @@ import unittest
 from datetime import date, datetime
 
 from qwer_schedule_review import BASELINE, KST, Event, build_candidates, classify, load_baseline, parse_events
+
+
+class FoldedSetlistTests(unittest.TestCase):
+    def test_outer_events_resume_after_each_nested_setlist(self):
+        page = """### 2026년
+| 날짜 | 행사명 | 장소 | 셋리스트 | 비고 |
+| 12월 20일 | First | Venue | 펼치기 · 접기
+
+|   |   |
+| --- | --- |
+| Song | Video |
+| Song | | |
+| 12월 22일 | Second | Venue | 펼치기 · 접기
+
+| Song | Video |
+| 12월 27일 | Third | Taipei | |
+
+Unrelated content.
+| 12월 28일 | Not an event | Venue |
+"""
+        events, skipped = parse_events(page)
+        self.assertEqual({event.title for event in events}, {"First", "Second", "Third"})
+        self.assertEqual(skipped, 0)
 from store_qwer_candidates import candidate_writes
 
 
