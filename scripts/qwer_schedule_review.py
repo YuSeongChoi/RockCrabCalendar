@@ -104,23 +104,32 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
     section_year = None
     table = None
     series = ""
+    folded_setlist = False
+    event_columns = 0
     recognized_tables = 0
     events = set()
     skipped = 0
     for raw in markdown.splitlines():
         if raw.startswith("#"):
             table = None
+            folded_setlist = False
             series = ""
             year_match = re.search(r"\b(20\d{2})년", raw)
             section_year = int(year_match[1]) if year_match else None
             year = section_year
             continue
         if not raw.startswith("|"):
+            if folded_setlist and not raw.strip():
+                continue
             table = None
+            folded_setlist = False
             series = ""
             year = section_year
             continue
-        cells = [cell_text(cell) for cell in re.split(r"(?<!\\)\|", raw.strip())[1:-1]]
+        parts = re.split(r"(?<!\\)\|", raw.strip())[1:]
+        if parts and not parts[-1]:
+            parts.pop()
+        cells = [cell_text(cell) for cell in parts]
         if not cells:
             continue
         if len(cells) == 1:
@@ -134,6 +143,8 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
             continue
         if cells[0] == "날짜" and len(cells) >= 3:
             table = TABLE_HEADERS.get(tuple(cells[1:3]))
+            folded_setlist = False
+            event_columns = len(cells) if table == "event" and "셋리스트" in cells[3:] else 0
             time_columns = [i for i, label in enumerate(cells[3:], 3) if label in START_HEADERS]
             start_column = time_columns[0] if len(time_columns) == 1 and (
                 table in {"tour", "fan_concert"} or tuple(cells[1:3]) == ("공연명", "장소")
@@ -141,6 +152,8 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
             recognized_tables += table is not None
             continue
         if not table or len(cells) < 3 or not cells[1]:
+            continue
+        if folded_setlist and not re.match(r"^(?:~~)?(?:\d|미정|추후)", cells[0]):
             continue
         title, place = cells[1:3]
         if table in {"tour", "fan_concert"}:
@@ -169,6 +182,9 @@ def parse_events(markdown, unresolved=None, *, current_year=None):
                         or any(int(value) >= current_year for value in re.findall(r"\b20\d{2}\b", date_text))):
                     unresolved.append((title, place, date_text))
             continue
+        # Firecrawl interrupts the outer row at the fold and emits a nested table.
+        folded_setlist = bool(table == "event" and event_columns and len(cells) <= event_columns
+                              and any("펼치기 · 접기" in cell for cell in cells[3:]))
         # Retain a reason for review without reproducing the wiki's notes.
         note = "취소·변경 표기 확인" if cells[0].startswith("~~") or any(
             re.search(r"취소|연기|변경", cell) for cell in cells[3:]
