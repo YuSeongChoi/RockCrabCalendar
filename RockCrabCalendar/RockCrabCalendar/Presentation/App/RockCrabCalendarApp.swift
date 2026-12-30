@@ -319,7 +319,9 @@ private struct NavigationBarAppearanceConfigurator: NavigationBarAppearanceConfi
     func configure() {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .white
+        appearance.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark ? .secondarySystemBackground : .white
+        }
         appearance.shadowColor = .clear
         appearance.titleTextAttributes = [
             .foregroundColor: UIColor.label,

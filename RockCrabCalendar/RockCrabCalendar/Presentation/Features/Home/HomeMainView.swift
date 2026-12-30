@@ -150,24 +150,6 @@ struct HomeMainView: View {
                         }
                     )
 
-                    VStack(spacing: 2) {
-                        if let lastFetchedAt = scheduleVM.lastFetchedAt {
-                            Text(String.localizedStringWithFormat(
-                                AppLocalization.string("마지막 동기화: %@"),
-                                AppDateFormatterFactory.dateTimeFormatter().string(from: lastFetchedAt)
-                            ))
-                        } else {
-                            Text("아직 서버에서 가져온 스케줄이 없습니다.")
-                        }
-                        if scheduleVM.didFailServerSync {
-                            Text("서버 일정 가져오기에 실패했습니다. 네트워크 상태를 확인해 주세요.")
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-
                     if viewType == .list && isSearchExpanded {
                         HomeSearchBarView(text: $searchText)
                             .transition(.move(edge: .top).combined(with: .opacity))
@@ -354,6 +336,57 @@ struct HomeMainView: View {
         }
     }
 
+}
+
+struct HomeScheduleHeader: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let title: LocalizedStringKey
+    let lastFetchedAt: Date?
+    let didFailServerSync: Bool
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 3) {
+            if dynamicTypeSize.isAccessibilitySize {
+                Text(title)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                syncStatus
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(title)
+                        .font(.headline)
+                        .layoutPriority(1)
+                    Spacer(minLength: 4)
+                    syncStatus
+                }
+            }
+            if didFailServerSync {
+                Text("QWER 일정 갱신 실패")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(.horizontal, 12)
+    }
+
+    private var syncStatus: some View {
+        Group {
+            if let lastFetchedAt {
+                let formatter = AppDateFormatterFactory.dateTimeFormatter()
+                let formattedDate = formatter.string(from: lastFetchedAt)
+                Text(String.localizedStringWithFormat(
+                    AppLocalization.string("QWER 갱신: %@"),
+                    formattedDate
+                ))
+            } else {
+                Text("QWER 갱신 전")
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.trailing)
+    }
 }
 
 private extension HomeMainView {

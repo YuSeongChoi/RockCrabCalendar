@@ -47,7 +47,7 @@ struct CalendarView: View {
                     Divider()
                 }
                 
-                ZStack {
+                VStack(spacing: 0) {
                     let selectedQWER = scheduleVM.schedules(on: scheduleVM.selectedDate)
                     let selectedUser = userVM.schedules(on: scheduleVM.selectedDate)
                     let calendar = Calendar.current
@@ -60,16 +60,16 @@ struct CalendarView: View {
                         )
                         : nil
                     let visibleQWER = next.map { [$0] } ?? selectedQWER
+                    HomeScheduleHeader(
+                        title: next != nil ? "다가오는 일정" : "선택한 날짜의 일정",
+                        lastFetchedAt: scheduleVM.lastFetchedAt,
+                        didFailServerSync: scheduleVM.didFailServerSync
+                    )
+                    .padding(.top, 12)
+
                     if !visibleQWER.isEmpty || !selectedUser.isEmpty {
                         ScrollView {
                             VStack(spacing: 16) {
-                                if next != nil {
-                                    Text("다음 QWER 일정")
-                                        .font(.headline)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.horizontal, 12)
-                                        .padding(.top, 12)
-                                }
                                 if !visibleQWER.isEmpty {
                                     QWERScheduleListView(
                                         schedules: visibleQWER,
@@ -93,7 +93,7 @@ struct CalendarView: View {
                                         },
                                         embedInScrollView: false
                                     )
-                                    .padding(.top, selectedQWER.isEmpty ? 12 : 0)
+                                    .padding(.top, visibleQWER.isEmpty ? 12 : 0)
                                 }
                             }
                         }
